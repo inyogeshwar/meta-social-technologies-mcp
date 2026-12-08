@@ -1,131 +1,82 @@
 ---
 name: meta-social-automation
 description: >-
-  Enterprise Meta Social Technologies automation suite for Facebook Pages, Instagram Business/Creator accounts, and Threads.
-  Use when the user wants to auto-post to Facebook/Instagram (photos, reels, carousels, status, threads), auto-reply to comments,
-  moderate comments (hide, unhide, delete), send Direct Messages (text, links, PDF files, M4A/WAV voice notes, images), run
-  ManyChat/Superprofile-style Follow-to-Unlock growth funnels, react to messages with double-tap heart (❤️), send exact threaded
-  quoted replies, discover competitor accounts with Business Discovery, research hashtags, check publishing quotas, or troubleshoot
-  Meta Graph API error codes.
+  Enterprise Meta Social Technologies automation suite v5.0 for Facebook Pages, Instagram Business/Creator accounts,
+  Threads, WhatsApp Business Cloud API, Meta App/Token diagnostics, and offline Meta developer docs search.
+  Use when the user wants to auto-post to Facebook/Instagram (photos, reels, trial reels, carousels, stories, threads),
+  auto-reply or moderate comments, send Instagram DMs (text, links, PDFs, M4A/WAV voice notes, images), run ManyChat-style
+  Follow-to-Unlock growth funnels, react with ❤️, discover competitor accounts, research hashtags, manage WhatsApp Cloud API
+  templates/messages/webhooks, inspect Meta tokens/apps, or search official Meta developer & MCP documentation.
 ---
 
-# Meta Social Technologies Automation Skill v4.0
+# Meta Social Technologies Automation Skill v5.0
 
 Author: **Yogeshwar Kumar** ([GitHub: @inyogeshwar](https://github.com/inyogeshwar))  
-Target Account: **`your account`**  
-Documentation Archive: **`docs/meta-api-reference/`** (70 official Meta Markdown guides)
+Documentation Archive: **`docs/meta-api-reference/`** (74 official Meta Markdown guides including Official Remote MCP specs)
 
-This skill equips the AI agent with complete operational knowledge to control, automate, and monitor Facebook Pages, Instagram Professional Accounts, and Threads using the `meta_social_technologies` Model Context Protocol (MCP) server.
+This skill equips the AI agent with complete operational knowledge across all **63 Enterprise Tools** in `meta_social_technologies`.
 
 ---
 
-## Capabilities & Tool Mappings (45 Enterprise Tools)
+## Capabilities & Tool Mappings (63 Enterprise Tools)
 
-### 1. Market Intelligence & Discovery
-- `discover_business_profile`: Lookup any public Instagram Business or Creator account by `@username` using the Meta Business Discovery API. Inspect follower counts, media counts, biography, website, and their latest 5 public posts.
-- `search_instagram_hashtag`: Query Instagram's hashtag database to obtain the global, static `hashtag_id` for any keyword.
-- `get_hashtag_top_media`: Retrieve the most popular trending posts and reels tagged with a hashtag.
-- `get_hashtag_recent_media`: Fetch recent media published under a hashtag.
-- `get_content_publishing_limit`: Query real-time 24-hour rate limit quota usage (50 posts limit) to avoid API suspensions.
+### 1. Offline Meta Docs, Error Resolver & Official Remote MCP Registry *(No tokens needed)*
+- `search_meta_docs`: Search all 74 mirrored official Meta Markdown guides by keyword and optional category (`mcp`, `instagram-platform/webhooks`, `content-publishing`, etc.).
+- `read_meta_doc`: Read any official guide in clean Markdown with line-based pagination.
+- `get_error_code_info`: Resolve Meta Graph API, Instagram Media, Direct Audio (`2018007`), Audio Swap (`9050–9064`), and WhatsApp Cloud API (`131026`, `131047`, `132000`) error codes/subcodes.
+- `get_meta_mcp_servers_info`: Inspect endpoints (`https://mcp.facebook.com/devtools`, `https://mcp.facebook.com/whatsapp_business_tools`, `https://mcp.facebook.com/ads`), OAuth scopes, supported clients, and CLI setup commands.
 
-### 2. Publishing & Content Distribution
-- `publish_instagram_carousel`: Publish multi-item album carousels (2 to 20 images or videos) with captions and optional `is_ai_generated` flag.
-- `publish_instagram_reel`: Upload and publish MP4 video reels with captions.
-- `publish_instagram_photo`: Post images with captions and hashtags to Instagram feed.
-- `publish_facebook_post`: Publish status text and optional web links to Facebook Page.
-- `publish_facebook_photo`: Upload and publish photos with captions to Facebook Page.
-- `get_facebook_posts` & `get_instagram_media`: Inspect published posts, IDs, permalinks, and captions.
-- `get_instagram_stories`: Fetch active 24-hour stories published on the account.
-- `get_media_children`: Inspect individual child images or videos within a carousel album.
+### 2. Market Intelligence, Hashtags & Quotas
+- `discover_business_profile`: Lookup any public Instagram Business or Creator account by `@username` (followers, bio, website, and latest 5 posts).
+- `search_instagram_hashtag`: Obtain the global static `hashtag_id` for a hashtag.
+- `get_hashtag_top_media` & `get_hashtag_recent_media`: Fetch top or recent (24h) posts/reels for a `hashtag_id`.
+- `get_recently_searched_hashtags`: Check usage against Meta's 30-unique-hashtags-per-7-day rolling limit.
+- `get_content_publishing_limit`: Query real-time 24-hour publishing quota (`quota_usage` & `config`).
 
-### 3. Comment Automation & Moderation
-- `get_media_comments`: Fetch comments, usernames, and commenter IDs on any post or reel.
-- `reply_to_comment`: Post an immediate public reply to any comment.
-- `like_comment`: Like a comment on behalf of the professional profile.
-- `moderate_comment`: Hide (`hide: true`), unhide (`hide: false`), or permanently delete (`delete`) inappropriate or spam comments.
-- `send_instagram_private_reply`: Privately DM a commenter using their `comment_id`.
+### 3. Publishing, Containers & Media Inspection
+- `publish_instagram_photo`: Post image with caption, optional `alt_text`, and `is_ai_generated`.
+- `publish_instagram_reel`: Publish MP4/MOV reels with automatic container status polling, optional `cover_url`, `thumb_offset`, `share_to_feed`, `is_ai_generated`, and `trial_graduation_strategy` (`MANUAL` / `SS_PERFORMANCE`).
+- `publish_instagram_carousel`: Publish 2–20 item carousels (photos & videos) with automatic child/parent container polling.
+- `publish_instagram_story`: Publish photo or video 24h Stories (`media_type=STORIES`).
+- `get_container_status`: Check `status_code` (`IN_PROGRESS`, `FINISHED`, `ERROR`, `EXPIRED`) and `copyright_check_status`.
+- `publish_facebook_post` & `publish_facebook_photo`: Publish status updates, links, and photos to Facebook Page.
+- `get_facebook_posts`, `get_instagram_media`, `get_instagram_stories`, `get_media_children`.
 
-### 4. Direct Messaging (DMs) & Voice Notes
-- `send_instagram_dm`: Deliver DMs to any user by their `recipient_id` (IGSID):
-  - **Text & Links**: Markdown/plain text formatting.
-  - **Images**: Direct JPG/PNG image URLs.
-  - **Documents/PDFs**: `attachment_type: "file"` with public PDF URLs.
-  - **Audio / Voice Notes**: `attachment_type: "audio"`. Meta strictly requires **`m4a`**, **`aac`**, or **`wav`** formats up to 25MB (MP3/OGG are not supported by Instagram Direct).
-  - **Reusable Delivery**: Use `attachment_id` to deliver pre-uploaded files with zero latency.
-  - **Exact Quoted Reply**: Pass `reply_to_message_id: "<MESSAGE_ID>"` to quote the exact user message.
+### 4. Comments, Mentions & Moderation
+- `get_media_comments`, `reply_to_comment`, `like_comment`.
+- `moderate_comment`: `hide`, `unhide`, or `delete` comments.
+- `get_instagram_tags_and_mentions` & `reply_to_mention`: Discover tagged media and reply to `@mentions`.
 
-### 5. Interactive Experiences & Reactions
-- `react_to_message`: Send a double-tap heart (`❤️`), flame (`🔥`), or thumbs-up (`👍`) reaction to any specific message ID, or unreact.
-- `send_sender_action`: Display typing indicator (`typing_on`, `typing_off`) or mark thread as seen (`mark_seen`).
-- `send_quick_replies`: Send interactive pill buttons (up to 13 choices) that users tap to reply.
-- `send_button_template`: Present formatted text with up to 3 URL or postback buttons.
-- `send_generic_template`: Horizontal scrollable carousel cards with images, titles, and action buttons.
-- `send_human_agent_message`: 7-day extended messaging window using the `HUMAN_AGENT` tag.
+### 5. Direct Messaging (DMs), Reactions & Follow-to-Unlock Funnels
+- `send_instagram_private_reply`: Privately DM a commenter via `comment_id`.
+- `send_instagram_dm`: Send text, images, PDFs (`file`), videos, or voice notes (`audio`: `.m4a`/`.aac`/`.wav`/`.mp4` up to 25MB; never `.mp3`/`.ogg`). Supports `reply_to_message_id` and `attachment_id`.
+- `react_to_message`: React (`❤️`, `🔥`, `👍`) or `unreact` on a specific message ID.
+- `check_user_follows_account` & `run_instagram_comment_growth_funnel`.
+- `send_sender_action` (`typing_on`, `typing_off`, `mark_seen`), `send_quick_replies`, `send_button_template`, `send_generic_template`, `send_human_agent_message` (7-day window), `upload_reusable_attachment`.
 
-### 6. Follow-to-Unlock Growth Funnel (ManyChat / Superprofile Style)
-- `run_instagram_comment_growth_funnel`:
-  1. Scans comments on a reel for trigger keywords (e.g., `"guide"`, `"link"`, `"preset"`).
-  2. Auto-likes matching comments.
-  3. Replies publicly: `"Check your DM! I just sent you the guide 📥"`.
-  4. Checks if the commenter follows `your account`:
-     - **If following**: Unlocks the secret link, PDF, or audio voice note directly into their DMs.
-     - **If NOT following**: Sends a gate message: `"Hey! 👋 Please follow your account first to unlock! Once followed, reply DONE here to get it 🎁"`.
+### 6. Conversations & Profile Features
+- `get_conversations`, `get_conversation_messages`, `manage_ice_breakers`, `manage_persistent_menu`, `generate_ig_me_link`.
 
-### 7. Threads API Publishing & Analytics
-- `get_threads_profile`: Inspect Threads profile, username, and bio.
-- `publish_threads_post`: Publish text threads (up to 500 chars), image threads, or video threads.
-- `get_threads_posts`: Fetch recent published threads and permalinks.
-- `reply_to_threads_post`: Post automated replies to specific thread conversations.
-- `get_threads_insights`: Track views, likes, replies, and repost metrics.
+### 7. Analytics & Threads API Studio
+- `get_instagram_account_insights`, `get_instagram_media_insights`.
+- `get_threads_profile`, `publish_threads_post`, `get_threads_posts`, `reply_to_threads_post`, `get_threads_insights`.
 
-### 8. Offline Error Code Troubleshooting
-- `get_error_code_info`: Lookup official Meta Graph API error codes, descriptions, and recommended fixes:
-  - Code `9` / Subcode `2207042`: Daily publishing quota reached (50 posts limit).
-  - Code `100` / Subcode `2018007`: Unsupported audio format in Direct. Must use `.m4a` or `.wav`.
-  - Code `190`: Token expired. Must refresh or re-authenticate.
-  - Code `36000` / Subcode `2207004`: Image exceeds 8 MiB limit.
-  - Code `36003` / Subcode `2207009`: Image aspect ratio outside 4:5 to 1.91:1 range.
+### 8. Meta App, Token & Webhook Diagnostics
+- `debug_access_token`: Inspect token validity, expiry, app ID, and granted scopes (`/debug_token` with `META_APP_ID`+`META_APP_SECRET`, or `/me/permissions` fallback).
+- `get_app_details`: Fetch Meta App settings & URLs.
+- `manage_page_webhooks`: List/subscribe/unsubscribe Page webhooks (`/{PAGE_ID}/subscribed_apps`) or inspect app-level subscriptions.
+
+### 9. WhatsApp Business Cloud API
+- `whatsapp_list_business_accounts`, `whatsapp_list_phone_numbers`.
+- `whatsapp_list_templates`, `whatsapp_create_template`, `whatsapp_delete_template`.
+- `whatsapp_send_message` (text, approved template, image, document, audio, video).
+- `whatsapp_manage_webhooks` (list, subscribe, unsubscribe on WABA).
 
 ---
 
 ## Best Practices & API Constraints
 
-1. **24-Hour Messaging Window**: Meta permits standard automated messages within 24 hours of the user's latest interaction. For replies beyond 24 hours (up to 7 days), use `send_human_agent_message`.
-2. **Audio Voice Notes**:
-   - Supported extensions: `.m4a`, `.aac`, `.wav`, `.mp4`.
-   - Max file size: 25 MB.
-   - Do NOT use `.mp3` or `.ogg` (Meta returns Error 100 / subcode 2018007).
-3. **Daily Content Publishing Limit**:
-   - Meta limits professional accounts to **50 published posts per 24 hours**.
-   - Carousels count as 1 post against this quota.
-   - Always call `get_content_publishing_limit` before scheduled bulk publishing.
-4. **Reusable Attachments**:
-   - For high-volume broadcasts or comment funnels, call `upload_reusable_attachment` once to get an `attachment_id`, then pass `attachment_id` to `send_instagram_dm` or `run_instagram_comment_growth_funnel`.
-
----
-
-## Example Invocations
-
-### Example 1: Discover a Competitor or Creator Profile
-```text
-Discover Instagram profile details and recent posts for @nike using business discovery.
-```
-
-### Example 2: Check Hashtag Top Media
-```text
-Find the hashtag ID for "reelsviral" and fetch its top 5 performing posts.
-```
-
-### Example 3: Publish an Instagram Carousel Album
-```text
-Publish an Instagram carousel with 3 slides:
-- Slide 1: https://example.com/slide1.jpg
-- Slide 2: https://example.com/slide2.jpg
-- Slide 3: https://example.com/slide3.jpg
-Caption: "Top 3 tips for creator growth in 2026! 🚀 #creatorgrowth #socialmediamarketing"
-```
-
-### Example 4: Check Publishing Limit & Quota Usage
-```text
-Check how many posts are left in my 24-hour publishing quota.
-```
+1. **Always Check Quotas First**: Use `get_content_publishing_limit` before bulk Instagram publishing and `get_recently_searched_hashtags` before bulk hashtag queries (30 unique hashtags / 7 days).
+2. **24-Hour Messaging Windows**: Both Instagram DMs and WhatsApp free-form messages require an active 24h customer window; outside 24h use `send_human_agent_message` (IG, up to 7 days) or an approved `template` via `whatsapp_send_message` (WhatsApp).
+3. **Audio Voice Notes**: Use `.m4a`, `.aac`, `.wav`, or `.mp4` (<= 25MB) for Instagram Direct (`MP3`/`OGG` triggers Error `100 / 2018007`).
+4. **Error Resolution & Grounding**: On any Meta Graph API error, call `get_error_code_info` and `search_meta_docs` to verify exact parameters before retrying.

@@ -1,9 +1,9 @@
 # Official Meta Social Technologies API & Developer Documentation
 
-> Complete local mirrored archive of 70 official Meta / Instagram / Facebook developer documentation files in raw Markdown.
-> **Date Mirrored**: October 30, 2026  
+> Complete local mirrored archive of 74 official Meta / Instagram / Facebook / MCP developer documentation files in raw Markdown.
+> **Date Mirrored**: December 8, 2026  
 > **Source**: [Meta for Developers](https://developers.facebook.com/documentation/)  
-> **Total Files**: 70  
+> **Total Files**: 74  
 > **Format**: Offline Markdown (`.md`)
 
 ---
@@ -18,6 +18,7 @@
 - [Login, Authentication & Tokens](#login-authentication-tokens) (9 docs)
 - [Graph API Reference & Error Codes](#graph-api-reference-error-codes) (20 docs)
 - [Review & Platform Policies](#review-platform-policies) (3 docs)
+- [Official Meta Remote MCP Servers & Clients](#official-meta-remote-mcp-servers-clients) (4 docs)
 
 ---
 
@@ -135,4 +136,13 @@
 | **oembed** | [`instagram-platform/oembed.md`](./instagram-platform/oembed.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/instagram-platform/oembed.md) | 4.8 KB |
 | **embed-button** | [`instagram-platform/embed-button.md`](./instagram-platform/embed-button.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/instagram-platform/embed-button.md) | 1.1 KB |
 | **app-review** | [`instagram-platform/app-review.md`](./instagram-platform/app-review.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/instagram-platform/app-review.md) | 8.7 KB |
+
+## Official Meta Remote MCP Servers & Clients
+
+| Document | Local File | Official URL | Size |
+| :--- | :--- | :--- | :--- |
+| **mcp** | [`mcp/mcp.md`](./mcp/mcp.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/mcp.md) | 5.4 KB |
+| **devtools-mcp** | [`mcp/devtools-mcp.md`](./mcp/devtools-mcp.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/mcp/devtools-mcp.md) | 14.6 KB |
+| **whatsapp-business-tools-mcp** | [`mcp/whatsapp-business-tools-mcp.md`](./mcp/whatsapp-business-tools-mcp.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/mcp/whatsapp-business-tools-mcp.md) | 7.7 KB |
+| **connect-an-mcp-client** | [`mcp/connect-an-mcp-client.md`](./mcp/connect-an-mcp-client.md) | [Meta Docs ↗](https://developers.facebook.com/documentation/mcp/connect-an-mcp-client.md) | 12.4 KB |
 

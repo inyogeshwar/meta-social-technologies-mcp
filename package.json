@@ -1,7 +1,7 @@
 {
   "name": "meta-social-technologies-mcp",
-  "version": "4.0.0",
-  "description": "Enterprise Meta Social Technologies MCP Server & Automation Suite for Facebook Pages, Instagram Direct Messaging, Business Discovery, and Threads",
+  "version": "5.0.0",
+  "description": "Enterprise Meta Social Technologies MCP Server v5.0 & Automation Suite for Facebook Pages, Instagram Direct Messaging, Threads, WhatsApp Cloud API, App Diagnostics & Offline Meta Docs",
   "main": "server.js",
   "bin": {
     "meta-social-mcp": "server.js"
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "setup": "node scripts/setup.js",
-    "test": "node tests/test-connection.js",
+    "test": "node tests/test-mcp-unit.js",
+    "test:live": "node tests/test-connection.js",
     "test:messaging": "node tests/test-messaging.js",
     "test:reactions": "node tests/test-reactions.js",
     "exchange:threads": "node scripts/exchange-threads-token.js"

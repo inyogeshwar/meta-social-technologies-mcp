@@ -418,5 +418,29 @@
     "file": "facebook-login.md",
     "size": 5074,
     "status": "success"
+  },
+  {
+    "url": "https://developers.facebook.com/documentation/mcp.md",
+    "file": "mcp/mcp.md",
+    "size": 5544,
+    "status": "success"
+  },
+  {
+    "url": "https://developers.facebook.com/documentation/mcp/devtools-mcp.md",
+    "file": "mcp/devtools-mcp.md",
+    "size": 14970,
+    "status": "success"
+  },
+  {
+    "url": "https://developers.facebook.com/documentation/mcp/whatsapp-business-tools-mcp.md",
+    "file": "mcp/whatsapp-business-tools-mcp.md",
+    "size": 7902,
+    "status": "success"
+  },
+  {
+    "url": "https://developers.facebook.com/documentation/mcp/connect-an-mcp-client.md",
+    "file": "mcp/connect-an-mcp-client.md",
+    "size": 12720,
+    "status": "success"
   }
 ]
