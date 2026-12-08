@@ -8,6 +8,7 @@ const https = require('https');
 const TOKEN = process.env.FB_PAGE_ACCESS_TOKEN;
 const PAGE_ID = process.env.FB_PAGE_ID;
 const RECIPIENT_ID = process.env.TEST_RECIPIENT_ID;
+const API_VERSION = process.env.META_GRAPH_API_VERSION || 'v27.0';
 
 if (!TOKEN || !PAGE_ID || !RECIPIENT_ID) {
   console.error('❌ Error: Missing required environment variables.');
@@ -21,7 +22,7 @@ function post(endpoint, data) {
     const options = {
       method: 'POST',
       hostname: 'graph.facebook.com',
-      path: `/v26.0${endpoint}?access_token=${TOKEN}`,
+      path: `/${API_VERSION}${endpoint}?access_token=${TOKEN}`,
       headers: {
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(postData)

@@ -73,7 +73,26 @@ codex mcp get meta_devtools
 
 ---
 
-## 4. Security Best Practices (from Meta Docs)
+## 4. Connecting Dify, n8n & Remote AI Platforms (Streamable HTTP Mode)
+
+In addition to `stdio` (Antigravity, Claude Desktop, Cursor, Codex), this local server also runs as a **Streamable HTTP** MCP server so **Dify**, **n8n**, and other HTTP-only AI orchestrators can connect directly:
+
+```bash
+# Set env vars (FB_PAGE_ACCESS_TOKEN, FB_PAGE_ID, INSTAGRAM_ID, etc.) and optional security token:
+set MCP_HTTP_TOKEN=your_strong_secret_token
+set MCP_HOST=127.0.0.1
+set MCP_PORT=3456
+npm run start:http
+```
+
+- **MCP Endpoint**: `http://127.0.0.1:3456/mcp` (or your reverse-proxied HTTPS URL for cloud Dify)
+- **Health Check**: `GET http://127.0.0.1:3456/health`
+- **Auth Header** *(when `MCP_HTTP_TOKEN` is set)*: `Authorization: Bearer <MCP_HTTP_TOKEN>`
+- **Graph API Version**: Defaults to **`v27.0`** (override anytime with `META_GRAPH_API_VERSION=v26.0`).
+
+---
+
+## 5. Security Best Practices (from Meta Docs)
 - Grant **Read** scope unless **Manage** is required.
 - Use separate Meta apps for **dev** and **prod**.
 - Review & revoke connected integrations in Facebook **Settings → Your Activity → Business Integrations**.

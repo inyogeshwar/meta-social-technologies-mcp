@@ -1,22 +1,35 @@
 /**
- * Meta Social Technologies Local MCP Server v5.0
+ * Meta Social Technologies Local MCP Server v5.1
  * Enterprise Facebook Pages, Instagram Business/Creator, Threads, WhatsApp Cloud API,
  * Meta App/Token Diagnostics, and Offline Official Meta Documentation Suite
+ * Supports both stdio (Antigravity, Claude, Cursor, Codex) and Streamable HTTP (Dify, n8n, remote agents).
  */
 
 const readline = require('readline');
+const http = require('http');
 const https = require('https');
+const crypto = require('crypto');
 
 const { resolveMetaError } = require('./src/error-codes');
 const { searchMetaDocs, readMetaDoc } = require('./src/docs-service');
 const { getMetaMcpServersInfo } = require('./src/meta-mcp-registry');
 
-const SERVER_VERSION = '5.0.0';
-const GRAPH_API_BASE = 'https://graph.facebook.com/v26.0';
+const SERVER_VERSION = '5.1.0';
+const DEFAULT_GRAPH_API_VERSION = 'v27.0';
 const THREADS_API_BASE = 'https://graph.threads.net/v1.0';
+
+function getGraphApiVersion() {
+  const raw = (process.env.META_GRAPH_API_VERSION || DEFAULT_GRAPH_API_VERSION).trim();
+  return raw.startsWith('v') ? raw : `v${raw}`;
+}
+
+function getGraphApiBase() {
+  return `https://graph.facebook.com/${getGraphApiVersion()}`;
+}
 
 function getConfig() {
   return {
+    graphApiVersion: getGraphApiVersion(),
     pageAccessToken: process.env.FB_PAGE_ACCESS_TOKEN,
     pageId: process.env.FB_PAGE_ID,
     instagramId: process.env.INSTAGRAM_ID,
@@ -28,7 +41,11 @@ function getConfig() {
     metaBusinessId: process.env.META_BUSINESS_ID,
     whatsappAccessToken: process.env.WHATSAPP_ACCESS_TOKEN || process.env.FB_PAGE_ACCESS_TOKEN,
     whatsappBusinessAccountId: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID,
-    whatsappPhoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID
+    whatsappPhoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+    mcpTransport: (process.env.MCP_TRANSPORT || 'stdio').toLowerCase(),
+    mcpHost: process.env.MCP_HOST || '127.0.0.1',
+    mcpPort: Number(process.env.MCP_PORT || process.env.PORT || 3456),
+    mcpHttpToken: process.env.MCP_HTTP_TOKEN || ''
   };
 }
 
@@ -128,7 +145,7 @@ async function graphRequest(endpoint, method = 'GET', data = null, isJson = fals
   const cfg = getConfig();
   const token = tokenOverride !== null ? tokenOverride : requireEnv(cfg.pageAccessToken, 'FB_PAGE_ACCESS_TOKEN');
   return httpJsonRequest({
-    baseUrl: GRAPH_API_BASE,
+    baseUrl: getGraphApiBase(),
     token,
     endpoint,
     method,
@@ -156,7 +173,7 @@ async function whatsappRequest(endpoint, method = 'GET', data = null, isJson = t
   const cfg = getConfig();
   const token = requireEnv(cfg.whatsappAccessToken, 'WHATSAPP_ACCESS_TOKEN (or FB_PAGE_ACCESS_TOKEN)');
   return httpJsonRequest({
-    baseUrl: GRAPH_API_BASE,
+    baseUrl: getGraphApiBase(),
     token,
     endpoint,
     method,
@@ -490,6 +507,18 @@ const TOOLS = [
         media_id: { type: 'string', description: 'Carousel media ID.' }
       },
       required: ['media_id']
+    }
+  },
+  {
+    name: 'update_post_ai_disclosure',
+    description: 'Add or remove the AI-generated self-disclosure label (is_ai_generated) on an existing Facebook Page post (Graph API v27.0+).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        post_id: { type: 'string', description: 'Existing Facebook Post ID or Page-Post ID (e.g. "{page_id}_{post_id}").' },
+        is_ai_generated: { type: 'boolean', description: 'true to add AI-generated disclosure, false to clear it.' }
+      },
+      required: ['post_id', 'is_ai_generated']
     }
   },
 
@@ -1313,6 +1342,17 @@ async function callTool(name, args = {}) {
       const res = await graphRequest(`/${args.media_id}/children?fields=id,media_type,media_url,timestamp`);
       return JSON.stringify(res.data || res, null, 2);
     }
+    case 'update_post_ai_disclosure': {
+      const res = await graphRequest(`/${args.post_id}`, 'POST', {
+        is_ai_generated: Boolean(args.is_ai_generated)
+      });
+      return JSON.stringify({
+        success: true,
+        post_id: args.post_id,
+        is_ai_generated: Boolean(args.is_ai_generated),
+        result: res
+      }, null, 2);
+    }
 
     // --- 5. Comments, Mentions & Moderation ---
     case 'get_media_comments': {
@@ -2002,17 +2042,156 @@ function startStdioServer() {
     }
   });
 
-  console.error(`Meta Social Technologies MCP Server v${SERVER_VERSION} listening on stdio (${TOOLS.length} Enterprise Tools active).`);
+  console.error(`Meta Social Technologies MCP Server v${SERVER_VERSION} listening on stdio (${TOOLS.length} Enterprise Tools, Graph API ${getGraphApiVersion()}).`);
+}
+
+/**
+ * Start Streamable HTTP MCP Server for Dify, n8n, ChatGPT, and remote AI clients.
+ * Endpoints:
+ *  - POST /mcp    (JSON-RPC 2.0 single or batch requests)
+ *  - DELETE /mcp  (terminate session)
+ *  - GET /health  (health & version probe)
+ */
+function startHttpServer(options = {}) {
+  const cfg = getConfig();
+  const host = options.host || cfg.mcpHost;
+  const port = options.port !== undefined ? options.port : cfg.mcpPort;
+  const authToken = options.authToken !== undefined ? options.authToken : cfg.mcpHttpToken;
+  const sessions = new Set();
+
+  const server = http.createServer(async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id, Accept');
+    res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id');
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+    if (req.method === 'GET' && reqUrl.pathname === '/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        status: 'ok',
+        server: 'meta_social_technologies',
+        version: SERVER_VERSION,
+        graph_api_version: getGraphApiVersion(),
+        tools_count: TOOLS.length,
+        transport: 'streamable-http'
+      }));
+      return;
+    }
+
+    if (authToken) {
+      const authHeader = req.headers.authorization || '';
+      if (authHeader !== `Bearer ${authToken}`) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized: invalid Bearer token' } }));
+        return;
+      }
+    }
+
+    if (reqUrl.pathname !== '/mcp' && reqUrl.pathname !== '/') {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not found. Use POST /mcp or GET /health.' }));
+      return;
+    }
+
+    if (req.method === 'DELETE') {
+      const sid = req.headers['mcp-session-id'];
+      if (sid) sessions.delete(String(sid));
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        name: 'meta_social_technologies',
+        version: SERVER_VERSION,
+        graph_api_version: getGraphApiVersion(),
+        endpoint: '/mcp',
+        transport: 'streamable-http',
+        tools_count: TOOLS.length
+      }));
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
+    }
+
+    let rawBody = '';
+    req.on('data', (chunk) => { rawBody += chunk; });
+    req.on('end', async () => {
+      let payload;
+      try {
+        payload = JSON.parse(rawBody);
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error: invalid JSON' } }));
+        return;
+      }
+
+      let sessionId = req.headers['mcp-session-id'] ? String(req.headers['mcp-session-id']) : null;
+      const messages = Array.isArray(payload) ? payload : [payload];
+      if (!sessionId && messages.some((m) => m && m.method === 'initialize')) {
+        sessionId = crypto.randomUUID();
+        sessions.add(sessionId);
+      }
+      if (sessionId) {
+        res.setHeader('Mcp-Session-Id', sessionId);
+      }
+
+      const responses = [];
+      for (const msg of messages) {
+        const resp = await handleJsonRpcRequest(msg);
+        if (resp !== null) responses.push(resp);
+      }
+
+      if (responses.length === 0) {
+        res.writeHead(202);
+        res.end();
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(Array.isArray(payload) ? responses : responses[0]));
+    });
+  });
+
+  server.listen(port, host, () => {
+    const addr = server.address();
+    console.error(`Meta Social Technologies MCP Server v${SERVER_VERSION} listening on http://${host}:${addr.port}/mcp (${TOOLS.length} Enterprise Tools, Graph API ${getGraphApiVersion()}).`);
+  });
+
+  return server;
 }
 
 if (require.main === module) {
-  startStdioServer();
+  const useHttp = process.argv.includes('--http') || (process.env.MCP_TRANSPORT || '').toLowerCase() === 'http';
+  if (useHttp) {
+    startHttpServer();
+  } else {
+    startStdioServer();
+  }
 }
 
 module.exports = {
   SERVER_VERSION,
+  DEFAULT_GRAPH_API_VERSION,
+  getGraphApiVersion,
+  getGraphApiBase,
   TOOLS,
   callTool,
   handleJsonRpcRequest,
-  startStdioServer
+  startStdioServer,
+  startHttpServer
 };

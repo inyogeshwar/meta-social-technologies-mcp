@@ -1,5 +1,5 @@
 /**
- * Offline Unit & MCP Protocol Verification Suite for Meta Social Technologies MCP v5.0
+ * Offline Unit, Graph API v27.0 Config, Streamable HTTP & MCP Protocol Verification Suite (v5.1.0)
  * Runs with zero external dependencies or live API tokens required.
  */
 
@@ -27,12 +27,20 @@ async function runTests() {
       });
   }
 
-  await check('Server version and tool count (63 tools, unique names)', () => {
-    assert.strictEqual(server.SERVER_VERSION, '5.0.0');
-    assert.strictEqual(server.TOOLS.length, 63);
+  await check('Server version, Graph API v27.0 default, and tool count (64 unique tools)', () => {
+    assert.strictEqual(server.SERVER_VERSION, '5.1.0');
+    assert.strictEqual(server.DEFAULT_GRAPH_API_VERSION, 'v27.0');
+    assert.strictEqual(server.getGraphApiVersion(), 'v27.0');
+    assert.strictEqual(server.getGraphApiBase(), 'https://graph.facebook.com/v27.0');
+    assert.strictEqual(server.TOOLS.length, 64);
     const names = new Set(server.TOOLS.map((t) => t.name));
     assert.strictEqual(names.size, server.TOOLS.length, 'Duplicate tool names detected');
     assert.strictEqual(srcServer.TOOLS.length, server.TOOLS.length, 'src/server.js out of sync');
+
+    process.env.META_GRAPH_API_VERSION = '26.0';
+    assert.strictEqual(server.getGraphApiVersion(), 'v26.0');
+    assert.strictEqual(server.getGraphApiBase(), 'https://graph.facebook.com/v26.0');
+    delete process.env.META_GRAPH_API_VERSION;
   });
 
   await check('Every tool in TOOLS has a handler in callTool (no "Unknown tool" stubs)', async () => {
@@ -62,6 +70,7 @@ async function runTests() {
           tool.name === 'publish_instagram_story' ? { image_url: 'https://a.com/1.jpg' } :
           tool.name === 'run_instagram_comment_growth_funnel' ? { keyword: 'guide', unlocked_content_text: 'hi' } :
           tool.name === 'send_quick_replies' ? { recipient_id: '1', message_text: 'hi', quick_replies: [{ title: 'Yes', payload: 'YES' }] } :
+          tool.name === 'update_post_ai_disclosure' ? { post_id: '1_2', is_ai_generated: true } :
           { username: 'test', query: 'ai', hashtag_id: '1', user_id: '1', comment_id: '1', media_id: '1', container_id: '1', recipient_id: '1', message_id: '1', conversation_id: '1', thread_id: '1', text: 'hi', message: 'hi', name: 'tpl', category: 'UTILITY', language: 'en_US', components: [] };
 
         try {
@@ -131,13 +140,13 @@ async function runTests() {
 
   await check('JSON-RPC handleJsonRpcRequest initialize, ping, tools/list, tools/call & errors', async () => {
     const init = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 1, method: 'initialize' });
-    assert.strictEqual(init.result.serverInfo.version, '5.0.0');
+    assert.strictEqual(init.result.serverInfo.version, '5.1.0');
 
     const ping = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 2, method: 'ping' });
     assert.deepStrictEqual(ping.result, {});
 
     const list = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
-    assert.strictEqual(list.result.tools.length, 63);
+    assert.strictEqual(list.result.tools.length, 64);
 
     const callOk = await server.handleJsonRpcRequest({
       jsonrpc: '2.0',
@@ -175,9 +184,9 @@ async function runTests() {
       try {
         const lines = stdout.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
         assert.strictEqual(lines[0].id, 1);
-        assert.strictEqual(lines[0].result.serverInfo.version, '5.0.0');
+        assert.strictEqual(lines[0].result.serverInfo.version, '5.1.0');
         assert.strictEqual(lines[1].id, 2);
-        assert.strictEqual(lines[1].result.tools.length, 63);
+        assert.strictEqual(lines[1].result.tools.length, 64);
         resolve();
       } catch (e) {
         reject(e);
@@ -188,6 +197,52 @@ async function runTests() {
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n');
     child.stdin.end();
   }));
+
+  await check('Streamable HTTP transport (/health, /mcp initialize/tools/list/call & Bearer auth) for Dify', async () => {
+    const httpServer = server.startHttpServer({ host: '127.0.0.1', port: 0, authToken: 'secret-test-token' });
+    await new Promise((resolve) => httpServer.once('listening', resolve));
+    const { port } = httpServer.address();
+    const base = `http://127.0.0.1:${port}`;
+
+    try {
+      const health = await fetch(`${base}/health`).then((r) => r.json());
+      assert.strictEqual(health.status, 'ok');
+      assert.strictEqual(health.version, '5.1.0');
+      assert.strictEqual(health.graph_api_version, 'v27.0');
+      assert.strictEqual(health.tools_count, 64);
+
+      const unauth = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+      });
+      assert.strictEqual(unauth.status, 401);
+
+      const initRes = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer secret-test-token' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })
+      });
+      assert.strictEqual(initRes.status, 200);
+      const sessionId = initRes.headers.get('mcp-session-id');
+      assert.ok(sessionId, 'Expected Mcp-Session-Id header');
+      const initJson = await initRes.json();
+      assert.strictEqual(initJson.result.serverInfo.version, '5.1.0');
+
+      const listRes = await fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer secret-test-token',
+          'Mcp-Session-Id': sessionId
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
+      }).then((r) => r.json());
+      assert.strictEqual(listRes.result.tools.length, 64);
+    } finally {
+      await new Promise((resolve) => httpServer.close(resolve));
+    }
+  });
 
   console.log(`\n🎉 Unit test summary: ${passed} checks passed.`);
 }

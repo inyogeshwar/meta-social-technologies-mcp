@@ -1,24 +1,26 @@
 ---
 name: meta-social-automation
 description: >-
-  Enterprise Meta Social Technologies automation suite v5.0 for Facebook Pages, Instagram Business/Creator accounts,
-  Threads, WhatsApp Business Cloud API, Meta App/Token diagnostics, and offline Meta developer docs search.
+  Enterprise Meta Social Technologies automation suite v5.1 (Graph API v27.0, Stdio + Streamable HTTP for Antigravity, Dify, Claude, Cursor)
+  for Facebook Pages, Instagram Business/Creator accounts, Threads, WhatsApp Business Cloud API, Meta App/Token diagnostics, and offline Meta docs search.
   Use when the user wants to auto-post to Facebook/Instagram (photos, reels, trial reels, carousels, stories, threads),
   auto-reply or moderate comments, send Instagram DMs (text, links, PDFs, M4A/WAV voice notes, images), run ManyChat-style
   Follow-to-Unlock growth funnels, react with ❤️, discover competitor accounts, research hashtags, manage WhatsApp Cloud API
   templates/messages/webhooks, inspect Meta tokens/apps, or search official Meta developer & MCP documentation.
 ---
 
-# Meta Social Technologies Automation Skill v5.0
+# Meta Social Technologies Automation Skill v5.1
 
 Author: **Yogeshwar Kumar** ([GitHub: @inyogeshwar](https://github.com/inyogeshwar))  
+Graph API Default: **`v27.0`** (configurable via `META_GRAPH_API_VERSION`)  
+Transports: **`stdio`** (Antigravity/Claude/Cursor/Codex) & **`Streamable HTTP`** (`--http` for Dify/n8n)  
 Documentation Archive: **`docs/meta-api-reference/`** (74 official Meta Markdown guides including Official Remote MCP specs)
 
-This skill equips the AI agent with complete operational knowledge across all **63 Enterprise Tools** in `meta_social_technologies`.
+This skill equips the AI agent with complete operational knowledge across all **64 Enterprise Tools** in `meta_social_technologies`.
 
 ---
 
-## Capabilities & Tool Mappings (63 Enterprise Tools)
+## Capabilities & Tool Mappings (64 Enterprise Tools)
 
 ### 1. Offline Meta Docs, Error Resolver & Official Remote MCP Registry *(No tokens needed)*
 - `search_meta_docs`: Search all 74 mirrored official Meta Markdown guides by keyword and optional category (`mcp`, `instagram-platform/webhooks`, `content-publishing`, etc.).
@@ -40,6 +42,7 @@ This skill equips the AI agent with complete operational knowledge across all **
 - `publish_instagram_story`: Publish photo or video 24h Stories (`media_type=STORIES`).
 - `get_container_status`: Check `status_code` (`IN_PROGRESS`, `FINISHED`, `ERROR`, `EXPIRED`) and `copyright_check_status`.
 - `publish_facebook_post` & `publish_facebook_photo`: Publish status updates, links, and photos to Facebook Page.
+- `update_post_ai_disclosure`: Add/remove `is_ai_generated` self-disclosure on an existing Facebook post (Graph API v27.0+).
 - `get_facebook_posts`, `get_instagram_media`, `get_instagram_stories`, `get_media_children`.
 
 ### 4. Comments, Mentions & Moderation

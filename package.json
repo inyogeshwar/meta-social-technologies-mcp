@@ -1,13 +1,14 @@
 {
   "name": "meta-social-technologies-mcp",
-  "version": "5.0.0",
-  "description": "Enterprise Meta Social Technologies MCP Server v5.0 & Automation Suite for Facebook Pages, Instagram Direct Messaging, Threads, WhatsApp Cloud API, App Diagnostics & Offline Meta Docs",
+  "version": "5.1.0",
+  "description": "Enterprise Meta Social Technologies MCP Server v5.1 (Graph API v27.0, Stdio + Streamable HTTP for Antigravity, Dify, Claude, Cursor) & Automation Suite",
   "main": "server.js",
   "bin": {
     "meta-social-mcp": "server.js"
   },
   "scripts": {
     "start": "node server.js",
+    "start:http": "node server.js --http",
     "setup": "node scripts/setup.js",
     "test": "node tests/test-mcp-unit.js",
     "test:live": "node tests/test-connection.js",

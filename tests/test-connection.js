@@ -10,6 +10,7 @@ require('fs');
 const TOKEN = process.env.FB_PAGE_ACCESS_TOKEN;
 const PAGE_ID = process.env.FB_PAGE_ID;
 const INSTAGRAM_ID = process.env.INSTAGRAM_ID;
+const API_VERSION = process.env.META_GRAPH_API_VERSION || 'v27.0';
 
 if (!TOKEN || !PAGE_ID || !INSTAGRAM_ID) {
   console.error('❌ Error: Missing required environment variables.');
@@ -45,14 +46,14 @@ async function run() {
 
   try {
     console.log(`📡 1. Checking Facebook Page (ID: ${PAGE_ID})...`);
-    const pageUrl = `https://graph.facebook.com/v26.0/${PAGE_ID}?fields=id,name,fan_count,category,link&access_token=${TOKEN}`;
+    const pageUrl = `https://graph.facebook.com/${API_VERSION}/${PAGE_ID}?fields=id,name,fan_count,category,link&access_token=${TOKEN}`;
     const pageData = await get(pageUrl);
     if (pageData.error) throw new Error(pageData.error.message);
     console.log(`   ✅ Connected to Page: "${pageData.name}" (${pageData.category})`);
     console.log(`   🔗 Link: ${pageData.link || 'N/A'}\n`);
 
     console.log(`📸 2. Checking Instagram Account (ID: ${INSTAGRAM_ID})...`);
-    const igUrl = `https://graph.facebook.com/v26.0/${INSTAGRAM_ID}?fields=id,username,name,biography,followers_count,media_count&access_token=${TOKEN}`;
+    const igUrl = `https://graph.facebook.com/${API_VERSION}/${INSTAGRAM_ID}?fields=id,username,name,biography,followers_count,media_count&access_token=${TOKEN}`;
     const igData = await get(igUrl);
     if (igData.error) throw new Error(igData.error.message);
     console.log(`   ✅ Connected to Instagram: @${igData.username} ("${igData.name}")`);

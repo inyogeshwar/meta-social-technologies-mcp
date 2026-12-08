@@ -1,13 +1,13 @@
-# Meta Social Technologies MCP Server & Automation Suite v5.0
+# Meta Social Technologies MCP Server & Automation Suite v5.1
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen.svg)](https://nodejs.org/)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-1.0-blue.svg)](https://modelcontextprotocol.io/)
-[![Meta Graph API](https://img.shields.io/badge/Meta_Graph_API-v26.0-0668E1.svg)](https://developers.facebook.com/)
+[![Meta Graph API](https://img.shields.io/badge/Meta_Graph_API-v27.0-0668E1.svg)](https://developers.facebook.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Created_by-Yogeshwar_Kumar-orange.svg)](https://github.com/inyogeshwar)
 
-> An enterprise-grade **Model Context Protocol (MCP)** server and AI automation suite for **Facebook Pages**, **Instagram Business/Creator accounts**, **Threads**, **WhatsApp Business Cloud API**, **Meta App/Token Diagnostics**, and **Offline Meta Developer Docs**.
-> Zero external npm dependencies — pure Node.js 18+.
+> An enterprise-grade **Model Context Protocol (MCP)** server (Stdio + Streamable HTTP for **Antigravity, Claude, Cursor, Codex, Dify, n8n**) and AI automation suite for **Facebook Pages**, **Instagram Business/Creator accounts**, **Threads**, **WhatsApp Business Cloud API**, **Meta App/Token Diagnostics**, and **Offline Meta Developer Docs**.
+> Powered by **Meta Graph API v27.0** (configurable via `META_GRAPH_API_VERSION`). Zero external npm dependencies — pure Node.js 18+.
 
 ---
 
@@ -20,8 +20,10 @@
 
 ---
 
-## 🆕 What's New in v5.0
+## 🆕 What's New in v5.1 / v5.0
 
+- **Meta Graph API v27.0 (Latest)** + `META_GRAPH_API_VERSION` env override + new `update_post_ai_disclosure` tool (`is_ai_generated` toggle on existing Facebook posts).
+- **Universal Transport for Dify, n8n & Remote AI Agents**: Run `npm run start:http` (`node server.js --http`) to expose a **Streamable HTTP** MCP endpoint (`http://127.0.0.1:3456/mcp`, `GET /health`, optional `MCP_HTTP_TOKEN` Bearer auth) alongside default **stdio** transport.
 - **All 10 Previously Unwired v4.0 Tools Fixed & Implemented**: `discover_business_profile`, `search_instagram_hashtag`, `get_hashtag_top_media`, `get_hashtag_recent_media`, `get_content_publishing_limit`, `moderate_comment`, `get_instagram_stories`, `get_media_children`, `publish_instagram_carousel`, and `get_error_code_info` now execute cleanly end-to-end.
 - **Official Meta Remote MCP Docs & Registry**: Mirrored [`mcp.md`](docs/meta-api-reference/mcp/mcp.md), [`devtools-mcp.md`](docs/meta-api-reference/mcp/devtools-mcp.md), [`whatsapp-business-tools-mcp.md`](docs/meta-api-reference/mcp/whatsapp-business-tools-mcp.md), and [`connect-an-mcp-client.md`](docs/meta-api-reference/mcp/connect-an-mcp-client.md), plus new `get_meta_mcp_servers_info` tool and [Official Meta MCP Guide](docs/META_OFFICIAL_MCP_GUIDE.md).
 - **Offline Meta Docs Search & Reader**: `search_meta_docs` & `read_meta_doc` index all 74 official Meta Markdown guides locally with zero API tokens required.
@@ -31,7 +33,7 @@
 
 ---
 
-## ⚡ Core Capabilities (63 Enterprise Tools)
+## ⚡ Core Capabilities (64 Enterprise Tools)
 
 1. 📚 **Offline Meta Docs, Error Resolver & Official MCP Registry (4 Tools)** *(Works offline without tokens)*:
    - `search_meta_docs`, `read_meta_doc`, `get_error_code_info`, `get_meta_mcp_servers_info`
@@ -39,8 +41,8 @@
    - `discover_business_profile`, `search_instagram_hashtag`, `get_hashtag_top_media`, `get_hashtag_recent_media`, `get_recently_searched_hashtags`, `get_content_publishing_limit`
 3. 👤 **Profile & Account (3 Tools)**:
    - `get_page_profile`, `get_instagram_profile`, `get_user_profile`
-4. 📢 **Publishing, Containers & Media Inspection (11 Tools)**:
-   - `publish_facebook_post`, `publish_facebook_photo`, `publish_instagram_photo`, `publish_instagram_reel`, `publish_instagram_carousel`, `publish_instagram_story`, `get_container_status`, `get_facebook_posts`, `get_instagram_media`, `get_instagram_stories`, `get_media_children`
+4. 📢 **Publishing, Containers & Media Inspection (12 Tools)**:
+   - `publish_facebook_post`, `publish_facebook_photo`, `publish_instagram_photo`, `publish_instagram_reel`, `publish_instagram_carousel`, `publish_instagram_story`, `get_container_status`, `get_facebook_posts`, `get_instagram_media`, `get_instagram_stories`, `get_media_children`, `update_post_ai_disclosure`
 5. 🛡️ **Comments, Mentions & Moderation (6 Tools)**:
    - `get_media_comments`, `reply_to_comment`, `like_comment`, `moderate_comment`, `get_instagram_tags_and_mentions`, `reply_to_mention`
 6. 💬 **Direct Messaging, Reactions & Growth Funnel (11 Tools)**:
@@ -66,7 +68,13 @@ See [`.env.example`](.env.example) and [`config/mcp_config.example.json`](config
 npm run setup
 ```
 
-### 2. Verify Offline Suite & Live Connection
+### 2. Dify / n8n / Streamable HTTP Mode
+Start the HTTP MCP server and connect Dify (or any Streamable HTTP MCP client) to `http://127.0.0.1:3456/mcp` (set `MCP_HOST=0.0.0.0` & `MCP_HTTP_TOKEN` for remote access):
+```bash
+npm run start:http
+```
+
+### 3. Verify Offline Suite & Live Connection
 ```bash
 npm test       # Runs offline MCP protocol, docs search, error DB & schema tests (no tokens needed)
 npm run test:live  # Verifies live Facebook Page & Instagram Graph API credentials
