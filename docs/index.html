@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Social Technologies MCP v5.1 — 68 Enterprise Tools · Graph API v27.0</title>
+  <meta name="description" content="Zero-dependency Node.js MCP server for Instagram, Facebook Pages, Facebook Live, Threads, WhatsApp Cloud API, Auto-DM Funnels, and 74+ offline Meta docs. Graph API v27.0." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0e0d;
+      --surface: #151513;
+      --surface-2: #1b1b18;
+      --line: #262623;
+      --ink: #f5f5f3;
+      --muted: #9a9a94;
+      --accent: #fc4c02;
+      --accent-hover: #e04300;
+      --green: #34d399;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+    .serif { font-family: "Fraunces", Georgia, serif; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(14,14,13,0.88);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 16px; }
+    .brand span.slash { color: var(--accent); font-family: "Geist Mono", monospace; }
+    nav.links { display: flex; align-items: center; gap: 26px; font-size: 13.5px; color: var(--muted); }
+    nav.links a { color: inherit; text-decoration: none; transition: color .15s; }
+    nav.links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: all .15s;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-outline:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 84px 0 72px; border-bottom: 1px solid var(--line); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      font-size: 11px; color: #c9c9c4; text-transform: uppercase; letter-spacing: .06em;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+    .hero h1 {
+      font-family: "Fraunces", Georgia, serif; font-weight: 400;
+      font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.6rem);
+      line-height: 1.03; letter-spacing: -0.03em; margin-top: 22px; max-width: 920px;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero p.lead {
+      color: var(--muted); font-size: 17px; max-width: 650px; margin-top: 20px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+    /* Stats Bar */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 52px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px;
+    }
+    .stat .val { font-size: 28px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+    .stat .val.orange { color: var(--accent); }
+    .stat .val.green { color: var(--green); }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Section */
+    section { padding: 76px 0; border-bottom: 1px solid var(--line); }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 34px; }
+    .sec-kicker { font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: 6px; }
+    .sec-title { font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: clamp(1.9rem, 1.3rem + 1.8vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
+    .sec-sub { color: var(--muted); font-size: 14.5px; max-width: 420px; }
+
+    /* Setup Tabs */
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 7px 14px; border-radius: 999px; border: 0; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all .15s;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .code-card {
+      background: #090908; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .code-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+      font-size: 12px; color: var(--muted);
+    }
+    .copy-btn {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+      padding: 4px 10px; border-radius: 8px; font-size: 11.5px; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    pre { padding: 18px; font-family: "Geist Mono", monospace; font-size: 12.5px; color: #d4d4cf; overflow-x: auto; line-height: 1.65; }
+
+    /* Grid Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; transition: border-color .15s;
+    }
+    .card:hover { border-color: rgba(252,76,2,0.5); }
+    .card h3 { font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: 20px; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+    .tag {
+      display: inline-block; font-family: "Geist Mono", monospace; font-size: 10.5px;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--accent); margin-bottom: 10px;
+    }
+    .tag.green { color: var(--green); border-color: rgba(52,211,153,0.3); }
+
+    /* Tool Chips */
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .tool-item {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    }
+    .tool-item code { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--accent); display: block; }
+    .tool-item span { font-size: 12px; color: var(--muted); display: block; margin-top: 3px; }
+
+    footer { padding: 48px 0; color: var(--muted); font-size: 13px; }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot-links a { color: inherit; text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      nav.links { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="slash">/</span>
+        <span>meta-social-technologies-mcp</span>
+      </a>
+      <nav class="links">
+        <a href="#quickstart">Quick Start</a>
+        <a href="#tools">68 Tools</a>
+        <a href="#official">Official Meta MCP</a>
+        <a href="#docs">Offline Docs</a>
+      </nav>
+      <a class="btn btn-accent" href="https://github.com/inyogeshwar/meta-social-technologies-mcp" target="_blank" rel="noreferrer">
+        View on GitHub →
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero grid-bg">
+      <div class="container">
+        <span class="pill mono"><span class="dot"></span> v5.1.0 · Graph API v27.0 · Zero Dependencies</span>
+        <h1>Automate <em>Instagram, Facebook, Threads &amp; WhatsApp</em> from any AI agent.</h1>
+        <p class="lead">
+          Production-grade, zero-dependency Node.js 18+ MCP server with <strong>Stdio &amp; Streamable HTTP</strong> transports. Connect Antigravity, Claude Code, Cursor, Codex, Dify, or n8n in 60 seconds.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-accent" href="#quickstart">Get Started in 60s →</a>
+          <a class="btn btn-outline" href="#tools">Explore 68 Tools</a>
+          <a class="btn btn-outline" href="https://github.com/inyogeshwar/meta-social-technologies-mcp" target="_blank" rel="noreferrer">★ Star on GitHub</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="val orange mono">68</div>
+            <div class="lbl">Enterprise MCP Tools</div>
+          </div>
+          <div class="stat">
+            <div class="val mono">v27.0</div>
+            <div class="lbl">Default Graph API (overridable)</div>
+          </div>
+          <div class="stat">
+            <div class="val green mono">0</div>
+            <div class="lbl">External npm dependencies</div>
+          </div>
+          <div class="stat">
+            <div class="val mono">74+</div>
+            <div class="lbl">Mirrored official Meta docs</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker mono">Zero-friction setup</span>
+            <h2 class="sec-title">Connect your AI client in one paste.</h2>
+          </div>
+          <p class="sec-sub">Supports local <code>stdio</code> for coding agents and Streamable HTTP with Bearer auth for Dify, n8n, and cloud runners.</p>
+        </div>
+
+        <div class="tabs" id="clientTabs">
+          <button class="tab-btn active" data-client="antigravity">Antigravity / Cursor</button>
+          <button class="tab-btn" data-client="claude">Claude Code</button>
+          <button class="tab-btn" data-client="http">Dify / HTTP Server</button>
+          <button class="tab-btn" data-client="install">Clone &amp; Test</button>
+        </div>
+
+        <div class="code-card">
+          <div class="code-top">
+            <span class="mono" id="codeLabel">mcp_config.json</span>
+            <button class="copy-btn mono" id="copyBtn">Copy</button>
+          </div>
+          <pre id="codeBlock"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker mono">Full Meta Platform Coverage</span>
+            <h2 class="sec-title">Everything official remote MCP doesn’t publish.</h2>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">INSTAGRAM</span>
+            <h3>Reels, Carousels, Stories &amp; DMs</h3>
+            <p>Publish 2–10 slide carousels, trial Reels with AI self-disclosure, Stories, voice notes, Quick Replies, Button/Generic templates, Ice Breakers &amp; Persistent Menu.</p>
+          </div>
+          <div class="card">
+            <span class="tag">GROWTH FUNNELS</span>
+            <h3>ManyChat-Style Comment → DM</h3>
+            <p>Run keyword comment triggers with Follow-Gate verification, rotating public replies, unlocked PDFs/links, and DM reactions straight from tool calls.</p>
+          </div>
+          <div class="card">
+            <span class="tag">FACEBOOK PAGE &amp; LIVE</span>
+            <h3>Posts, Video, Live &amp; AI Label</h3>
+            <p>Publish feed/link/photo/video posts, create &amp; end <strong>Facebook Live broadcasts</strong> (returns RTMPS URL &amp; stream key), delete posts, and toggle <code>is_ai_generated</code>.</p>
+          </div>
+          <div class="card">
+            <span class="tag">THREADS</span>
+            <h3>Threads API Studio</h3>
+            <p>Publish Threads posts, reply to conversations, inspect insights, and exchange short-lived tokens for 60-day long-lived Threads tokens.</p>
+          </div>
+          <div class="card">
+            <span class="tag">WHATSAPP CLOUD</span>
+            <h3>Templates, Webhooks &amp; Messaging</h3>
+            <p>List business accounts, phone numbers, create/delete templates, manage webhooks, and send WhatsApp Cloud API messages directly.</p>
+          </div>
+          <div class="card">
+            <span class="tag green">OFFLINE READY</span>
+            <h3>74+ Docs &amp; Error Code Resolver</h3>
+            <p>Instant offline search across mirrored Meta Markdown specs (<code>search_meta_docs</code>, <code>read_meta_doc</code>) plus exact error/subcode diagnostics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL EXPLORER -->
+    <section id="tools">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker mono">Interactive catalog</span>
+            <h2 class="sec-title">Featured tools across all platforms.</h2>
+          </div>
+          <div class="tabs" id="toolTabs">
+            <button class="tab-btn active" data-cat="all">All</button>
+            <button class="tab-btn" data-cat="ig">Instagram</button>
+            <button class="tab-btn" data-cat="fb">Facebook &amp; Live</button>
+            <button class="tab-btn" data-cat="msg">DMs &amp; Funnels</button>
+            <button class="tab-btn" data-cat="wa">Threads &amp; WA</button>
+            <button class="tab-btn" data-cat="docs">Docs &amp; Meta MCP</button>
+          </div>
+        </div>
+
+        <div class="tool-grid" id="toolGrid"></div>
+      </div>
+    </section>
+
+    <!-- OFFICIAL META MCP -->
+    <section id="official">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="sec-kicker mono">Synced with meta/agentic-tools</span>
+            <h2 class="sec-title">Works alongside all 4 official Meta Remote MCPs.</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="tag green">ZERO AUTH</span>
+            <h3>Meta Discovery MCP</h3>
+            <p class="mono" style="color:var(--accent); font-size:12px; margin-bottom:6px;">https://mcp.meta.com/discovery</p>
+            <p>Public read-only docs search (<code>meta_discovery</code>), official MCP directory, and full Markdown retrieval (<code>meta_docs</code>) with no login required.</p>
+          </div>
+          <div class="card">
+            <span class="tag">OAUTH + PKCE</span>
+            <h3>Meta Social Technologies MCP</h3>
+            <p class="mono" style="color:var(--accent); font-size:12px; margin-bottom:6px;">https://mcp.facebook.com/devtools</p>
+            <p>Manage Meta apps, App Review, compliance, rate limits, webhooks, Business Portfolios, and API changelogs.</p>
+          </div>
+          <div class="card">
+            <span class="tag">OAUTH + PKCE</span>
+            <h3>WhatsApp Business Tools MCP</h3>
+            <p class="mono" style="color:var(--accent); font-size:12px; margin-bottom:6px;">https://mcp.facebook.com/whatsapp_business_tools</p>
+            <p>Onboard WABAs, register phone numbers, manage templates, configure webhooks, and verify businesses.</p>
+          </div>
+          <div class="card">
+            <span class="tag">OAUTH</span>
+            <h3>Meta Ads MCP</h3>
+            <p class="mono" style="color:var(--accent); font-size:12px; margin-bottom:6px;">https://mcp.facebook.com/ads</p>
+            <p>Analyze campaign performance, create/edit ads, catalogs, signal health, experiments, and activity logs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCS CTA -->
+    <section id="docs" style="border-bottom:0;">
+      <div class="container">
+        <div class="card" style="padding:36px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px;">
+          <div>
+            <span class="sec-kicker mono">Open Source · MIT License</span>
+            <h2 class="sec-title" style="font-size:clamp(1.6rem,1.2rem+1.2vw,2.4rem);">Ship Meta automation from any coding agent today.</h2>
+            <p style="color:var(--muted); margin-top:8px; max-width:560px;">Includes offline unit test suite (<code>npm test</code> — 11/11 passing), Streamable HTTP server for Dify/n8n, and 74+ mirrored official Meta Markdown references.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-accent" href="https://github.com/inyogeshwar/meta-social-technologies-mcp" target="_blank" rel="noreferrer">Open Repository →</a>
+            <a class="btn btn-outline" href="https://github.com/inyogeshwar/meta-social-technologies-mcp/blob/main/docs/META_OFFICIAL_MCP_GUIDE.md" target="_blank" rel="noreferrer">Official MCP Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div><span class="mono" style="color:var(--accent);">/</span> <strong>meta-social-technologies-mcp</strong> · v5.1.0 · Graph API v27.0</div>
+      <div class="foot-links">
+        <a href="https://github.com/inyogeshwar/meta-social-technologies-mcp" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/meta/agentic-tools" target="_blank" rel="noreferrer">meta/agentic-tools</a>
+        <a href="https://developers.facebook.com/documentation/mcp" target="_blank" rel="noreferrer">Meta MCP Docs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SNIPPETS = {
+      antigravity: {
+        label: "mcp_config.json (Antigravity / Cursor / Claude Desktop)",
+        code: JSON.stringify({
+          mcpServers: {
+            meta_social_technologies: {
+              command: "node",
+              args: ["/path/to/meta-social-technologies-mcp/server.js"],
+              env: {
+                META_GRAPH_API_VERSION: "v27.0",
+                FB_PAGE_ID: "YOUR_PAGE_ID",
+                FB_PAGE_ACCESS_TOKEN: "YOUR_PAGE_ACCESS_TOKEN",
+                INSTAGRAM_ID: "YOUR_IG_ID"
+              }
+            },
+            meta_discovery: {
+              serverUrl: "https://mcp.meta.com/discovery"
+            }
+          }
+        }, null, 2)
+      },
+      claude: {
+        label: "Claude Code CLI",
+        code: `claude mcp add --transport http meta_discovery https://mcp.meta.com/discovery\nclaude mcp add --transport http meta_devtools https://mcp.facebook.com/devtools\nclaude mcp add meta_social -- node /path/to/meta-social-technologies-mcp/server.js`
+      },
+      http: {
+        label: "Streamable HTTP Server (Dify / n8n / Cloud Agents)",
+        code: `export MCP_HTTP_TOKEN="your_strong_secret_token"\nexport MCP_HOST="127.0.0.1"\nexport MCP_PORT="3456"\nnpm run start:http\n\n# MCP Endpoint: http://127.0.0.1:3456/mcp\n# Health Check: GET http://127.0.0.1:3456/health`
+      },
+      install: {
+        label: "Clone & Run Offline Tests (Zero Dependencies)",
+        code: `git clone https://github.com/inyogeshwar/meta-social-technologies-mcp.git\ncd meta-social-technologies-mcp\nnpm test   # 11/11 offline checks pass (no tokens required)`
+      }
+    };
+
+    const TOOLS = [
+      { cat: "ig", name: "publish_instagram_photo", desc: "Photo post with caption, alt_text & AI disclosure" },
+      { cat: "ig", name: "publish_instagram_reel", desc: "Video reel with polling, cover_url & trial mode" },
+      { cat: "ig", name: "publish_instagram_carousel", desc: "2–10 slide image/video carousel albums" },
+      { cat: "ig", name: "publish_instagram_story", desc: "Image or video Instagram Story publishing" },
+      { cat: "ig", name: "get_instagram_account_insights", desc: "Reach, views, engagement & follower metrics" },
+      { cat: "ig", name: "discover_business_profile", desc: "Competitor & creator Business Discovery lookup" },
+      { cat: "ig", name: "search_instagram_hashtag", desc: "Hashtag ID, top media & recent media research" },
+      { cat: "fb", name: "publish_facebook_post", desc: "Text status or link post to your Facebook Page" },
+      { cat: "fb", name: "publish_facebook_photo", desc: "Photo with caption to your Facebook Page" },
+      { cat: "fb", name: "publish_facebook_video", desc: "HTTPS MP4 video publish (publish_video scope)" },
+      { cat: "fb", name: "create_facebook_live_video", desc: "Create FB Live broadcast & get RTMPS stream URL" },
+      { cat: "fb", name: "end_facebook_live_video", desc: "End an active Facebook Live broadcast" },
+      { cat: "fb", name: "delete_facebook_post", desc: "Delete a published Facebook Page post" },
+      { cat: "fb", name: "update_post_ai_disclosure", desc: "Toggle Meta v27.0 is_ai_generated flag" },
+      { cat: "msg", name: "run_instagram_comment_growth_funnel", desc: "ManyChat-style keyword comment → Follow Gate → DM" },
+      { cat: "msg", name: "send_instagram_dm", desc: "Send text, image, audio or PDF direct messages" },
+      { cat: "msg", name: "send_button_template", desc: "DM card with clickable CTA URL buttons" },
+      { cat: "msg", name: "send_generic_template", desc: "Rich carousel card template with image & buttons" },
+      { cat: "msg", name: "send_quick_replies", desc: "Tap-to-reply pills inside Instagram DMs" },
+      { cat: "msg", name: "manage_ice_breakers", desc: "Configure up to 4 FAQ starter prompts on empty DMs" },
+      { cat: "msg", name: "manage_persistent_menu", desc: "Always-visible links inside IG DM drawer" },
+      { cat: "wa", name: "publish_threads_post", desc: "Publish text or media posts to Threads" },
+      { cat: "wa", name: "reply_to_threads_post", desc: "Reply directly to Threads conversations" },
+      { cat: "wa", name: "whatsapp_send_message", desc: "Send text/template messages via Cloud API" },
+      { cat: "wa", name: "whatsapp_create_template", desc: "Create WhatsApp Business message templates" },
+      { cat: "wa", name: "whatsapp_manage_webhooks", desc: "Inspect & manage WhatsApp webhooks" },
+      { cat: "docs", name: "get_meta_mcp_servers_info", desc: "4 Official Meta Remote MCPs + agentic-tools catalog" },
+      { cat: "docs", name: "search_meta_docs", desc: "Offline search across 74+ official Meta docs" },
+      { cat: "docs", name: "read_meta_doc", desc: "Clean Markdown reader with path-traversal guard" },
+      { cat: "docs", name: "get_error_code_info", desc: "Resolve Graph, IG & WhatsApp error/subcodes" },
+      { cat: "docs", name: "debug_access_token", desc: "Inspect token scopes, expiry & app metadata" },
+      { cat: "docs", name: "generate_ig_me_link", desc: "Build ig.me DM deep links with ?ref= payloads" }
+    ];
+
+    const codeLabel = document.getElementById("codeLabel");
+    const codeBlock = document.getElementById("codeBlock");
+    const copyBtn = document.getElementById("copyBtn");
+    let currentClient = "antigravity";
+
+    function renderSnippet(key) {
+      currentClient = key;
+      codeLabel.textContent = SNIPPETS[key].label;
+      codeBlock.textContent = SNIPPETS[key].code;
+    }
+
+    document.getElementById("clientTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll("#clientTabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSnippet(btn.dataset.client);
+    });
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(SNIPPETS[currentClient].code);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => copyBtn.textContent = "Copy", 1500);
+    });
+
+    const toolGrid = document.getElementById("toolGrid");
+    function renderTools(cat) {
+      const list = cat === "all" ? TOOLS : TOOLS.filter(t => t.cat === cat);
+      toolGrid.innerHTML = list.map(t => `<div class="tool-item"><code>${t.name}</code><span>${t.desc}</span></div>`).join("");
+    }
+
+    document.getElementById("toolTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll("#toolTabs .tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTools(btn.dataset.cat);
+    });
+
+    renderSnippet("antigravity");
+    renderTools("all");
+  </script>
+</body>
+</html>
