@@ -5,9 +5,79 @@
  *  - https://developers.facebook.com/documentation/mcp/devtools-mcp.md
  *  - https://developers.facebook.com/documentation/mcp/whatsapp-business-tools-mcp.md
  *  - https://developers.facebook.com/documentation/mcp/connect-an-mcp-client.md
+ *  - https://github.com/meta/agentic-tools
  */
 
+const AGENTIC_TOOLS_PLUGINS = {
+  repo: 'https://github.com/meta/agentic-tools',
+  plugins: [
+    {
+      name: 'devtools',
+      description: 'Meta Social Technologies & WhatsApp Business Tools MCP servers + 15 workflow skills.',
+      mcp_servers: ['https://mcp.facebook.com/devtools', 'https://mcp.facebook.com/whatsapp_business_tools'],
+      skills: [
+        'api-health',
+        'api-integration',
+        'app-health-check',
+        'app-review-prep',
+        'app-setup',
+        'compliance-check',
+        'debug-access-token',
+        'debug-errors',
+        'debug-webhooks',
+        'mobile-app-signals-audit',
+        'search-code-examples',
+        'search-docs',
+        'webhook-setup',
+        'whatsapp-business-integration',
+        'marketing-messages/whatsapp-business-marketing-messages-max-price-setup'
+      ]
+    },
+    {
+      name: 'discovery',
+      description: 'Public, zero-auth Meta developer docs & MCP server discovery.',
+      mcp_servers: ['https://mcp.meta.com/discovery'],
+      skills: ['search-docs', 'search-code-examples']
+    },
+    {
+      name: 'ads-crossborder',
+      description: 'Cross-border Meta Ads MCP workflows.',
+      mcp_servers: ['https://mcp.facebook.com/ads'],
+      skills: ['account-opening', 'signal-doctor']
+    }
+  ]
+};
+
 const OFFICIAL_META_MCP_SERVERS = [
+  {
+    id: 'meta_discovery',
+    name: 'Meta Discovery',
+    endpoint: 'https://mcp.meta.com/discovery',
+    transport: 'Streamable HTTP',
+    auth: 'None required (public read-only)',
+    client_id_required: false,
+    redirect_uri_required: false,
+    status: 'Available',
+    supported_clients: [
+      'Claude Code',
+      'Claude Desktop',
+      'ChatGPT',
+      'Codex CLI',
+      'Codex app',
+      'Cursor app',
+      'Cursor CLI',
+      'Antigravity',
+      'Any MCP HTTP client'
+    ],
+    verification_tool: 'meta_discovery',
+    tools: [
+      'meta_discovery',
+      'meta_docs'
+    ],
+    description: 'Zero-auth public Meta developer docs search (action: search_docs), MCP server directory (action: list_mcp_servers), and full Markdown document retrieval (meta_docs action: full_document).',
+    docs_url: 'https://github.com/meta/agentic-tools/tree/main/plugins/discovery',
+    local_doc_path: 'mcp/mcp.md'
+  },
   {
     id: 'meta_social_technologies',
     name: 'Meta Social Technologies',
@@ -124,12 +194,15 @@ const OFFICIAL_META_MCP_SERVERS = [
 
 const CLIENT_SETUP_SNIPPETS = {
   claude_code: {
+    discovery: 'claude mcp add --transport http meta_discovery https://mcp.meta.com/discovery',
     devtools: 'claude mcp add --transport http meta_devtools https://mcp.facebook.com/devtools',
     whatsapp: 'claude mcp add --transport http whatsapp_biz https://mcp.facebook.com/whatsapp_business_tools',
+    ads: 'claude mcp add --transport http meta_ads https://mcp.facebook.com/ads',
     login: 'claude mcp login <SERVER_ALIAS>',
     verify: 'claude mcp list'
   },
   codex_cli: {
+    discovery: 'codex mcp add meta_discovery --url https://mcp.meta.com/discovery',
     devtools: 'codex mcp add meta_devtools --url https://mcp.facebook.com/devtools',
     whatsapp: 'codex mcp add whatsapp_biz --url https://mcp.facebook.com/whatsapp_business_tools',
     login: 'codex mcp login <SERVER_ALIAS>',
@@ -137,6 +210,10 @@ const CLIENT_SETUP_SNIPPETS = {
   },
   cursor_mcp_json: {
     mcpServers: {
+      meta_discovery: {
+        type: 'streamable-http',
+        url: 'https://mcp.meta.com/discovery'
+      },
       meta_devtools: {
         type: 'streamable-http',
         url: 'https://mcp.facebook.com/devtools'
@@ -154,14 +231,17 @@ function getMetaMcpServersInfo(filter = 'all') {
   return {
     overview_doc: 'https://developers.facebook.com/documentation/mcp',
     client_connect_doc: 'https://developers.facebook.com/documentation/mcp/connect-an-mcp-client',
+    agentic_tools_repo: 'https://github.com/meta/agentic-tools',
     servers,
+    agentic_tools_plugins: AGENTIC_TOOLS_PLUGINS,
     client_setup_snippets: CLIENT_SETUP_SNIPPETS,
-    note: 'Official Meta Remote MCP servers handle app/developer lifecycle & WhatsApp admin OAuth workflows remotely, while this local MCP server automates Facebook Pages, Instagram DMs, Growth Funnels, Reels/Carousels/Stories, Threads, and WhatsApp Cloud API directly via Graph API.'
+    note: 'Official Meta Remote MCP servers handle zero-auth docs discovery (mcp.meta.com/discovery), app/developer lifecycle & WhatsApp admin OAuth workflows remotely, while this local MCP server automates Facebook Pages, Instagram DMs, Growth Funnels, Reels/Carousels/Stories, Threads, and WhatsApp Cloud API directly via Graph API.'
   };
 }
 
 module.exports = {
   OFFICIAL_META_MCP_SERVERS,
+  AGENTIC_TOOLS_PLUGINS,
   CLIENT_SETUP_SNIPPETS,
   getMetaMcpServersInfo
 };

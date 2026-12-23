@@ -8,9 +8,16 @@ Meta provides **official Remote MCP servers** (Streamable HTTP + OAuth + PKCE) a
 
 | Server | Endpoint | Transport & Auth | Primary Capabilities |
 | :--- | :--- | :--- | :--- |
+| **Meta Discovery MCP** | `https://mcp.meta.com/discovery` | Streamable HTTP, **No auth required** (public read-only) | `meta_discovery` (`search_docs`, `list_mcp_servers`), `meta_docs` (`full_document`). Search public Meta developer docs, discover official MCP servers, and read full Markdown pages without signing in. |
 | **Meta Social Technologies MCP** *(formerly Meta Developer Tools MCP)* | `https://mcp.facebook.com/devtools` | Streamable HTTP, Meta OAuth (no Client ID required) | `devtools_*`: List/create apps, inspect settings/security, check App Review & add permissions, check compliance, monitor rate limits & deprecations, configure & test webhooks, manage Business Portfolios, search docs & API changelog. |
 | **WhatsApp Business Tools MCP** | `https://mcp.facebook.com/whatsapp_business_tools` | Streamable HTTP, Meta OAuth (no Client ID required) | `whatsapp_biz_*`: Discover businesses & WABAs, onboard/verify/register phone numbers, create/update/delete templates, send messages, configure webhooks, payments, business verification, system user token deep link. |
 | **Meta Ads MCP** | `https://mcp.facebook.com/ads` | Streamable HTTP, Meta OAuth (Client ID may be required) | Analyze Meta ad campaigns, create/edit ads, campaigns & catalogs, check signal health, run experiments & activity logs. |
+
+Official Agent Skills & Plugin Marketplace:
+- [`github.com/meta/agentic-tools`](https://github.com/meta/agentic-tools) — bundles 3 plugins:
+  - `devtools` (15 skills including `app-review-prep`, `debug-webhooks`, `debug-access-token`, `debug-errors`, `compliance-check`, `api-health`, `app-health-check`, `app-setup`, `api-integration`, `webhook-setup`, `whatsapp-business-integration`, `mobile-app-signals-audit`, `search-docs`, `search-code-examples`, `marketing-messages/whatsapp-business-marketing-messages-max-price-setup`)
+  - `discovery` (zero-auth `search-docs`, `search-code-examples`)
+  - `ads-crossborder` (`account-opening`, `signal-doctor`)
 
 Mirrored official Markdown specs in this repo:
 - [`docs/meta-api-reference/mcp/mcp.md`](./meta-api-reference/mcp/mcp.md)

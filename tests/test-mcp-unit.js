@@ -125,12 +125,14 @@ async function runTests() {
     assert.ok(Array.isArray(multi.matches) && multi.matches.length > 5);
   });
 
-  await check('get_meta_mcp_servers_info returns all 3 Meta Remote MCP servers', async () => {
+  await check('get_meta_mcp_servers_info returns all 4 Meta Remote MCP servers + agentic-tools plugins', async () => {
     const info = JSON.parse(await server.callTool('get_meta_mcp_servers_info', {}));
-    assert.strictEqual(info.servers.length, 3);
+    assert.strictEqual(info.servers.length, 4);
+    assert.ok(info.servers.some((s) => s.endpoint === 'https://mcp.meta.com/discovery'));
     assert.ok(info.servers.some((s) => s.endpoint === 'https://mcp.facebook.com/devtools'));
     assert.ok(info.servers.some((s) => s.endpoint === 'https://mcp.facebook.com/whatsapp_business_tools'));
     assert.ok(info.servers.some((s) => s.endpoint === 'https://mcp.facebook.com/ads'));
+    assert.ok(info.agentic_tools_plugins && info.agentic_tools_plugins.plugins.length === 3);
   });
 
   await check('generate_ig_me_link encodes ref payload cleanly', async () => {
