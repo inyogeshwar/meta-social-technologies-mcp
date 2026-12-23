@@ -388,6 +388,53 @@ const TOOLS = [
     }
   },
   {
+    name: 'publish_facebook_video',
+    description: 'Publish a video (public HTTPS MP4 URL) to your Facebook Page (requires publish_video permission).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        video_url: { type: 'string', description: 'Publicly accessible HTTPS video URL.' },
+        title: { type: 'string', description: 'Optional video title.' },
+        description: { type: 'string', description: 'Optional video description.' }
+      },
+      required: ['video_url']
+    }
+  },
+  {
+    name: 'delete_facebook_post',
+    description: 'Delete a published post from your Facebook Page.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        post_id: { type: 'string', description: 'Facebook Page post ID to delete.' }
+      },
+      required: ['post_id']
+    }
+  },
+  {
+    name: 'create_facebook_live_video',
+    description: 'Create a Facebook Page Live Video broadcast and return its RTMPS ingest URL & stream key (requires publish_video permission).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Optional live stream title.' },
+        description: { type: 'string', description: 'Optional live stream description.' },
+        status: { type: 'string', enum: ['LIVE_NOW', 'UNPUBLISHED'], description: 'Defaults to LIVE_NOW.' }
+      }
+    }
+  },
+  {
+    name: 'end_facebook_live_video',
+    description: 'End an active Facebook Page Live Video broadcast.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        live_video_id: { type: 'string', description: 'Facebook Live Video ID to end.' }
+      },
+      required: ['live_video_id']
+    }
+  },
+  {
     name: 'publish_instagram_photo',
     description: 'Publish a photo post with caption, optional alt_text, and AI self-disclosure to your Instagram account.',
     inputSchema: {
@@ -1201,6 +1248,39 @@ async function callTool(name, args = {}) {
       if (args.caption) postData.caption = args.caption;
       const res = await graphRequest(`/${pageId}/photos`, 'POST', postData);
       return JSON.stringify({ success: true, post_id: res.id, message: 'Facebook photo published!' }, null, 2);
+    }
+    case 'publish_facebook_video': {
+      const pageId = requireEnv(cfg.pageId, 'FB_PAGE_ID');
+      const postData = { file_url: args.video_url };
+      if (args.title) postData.title = args.title;
+      if (args.description) postData.description = args.description;
+      const res = await graphRequest(`/${pageId}/videos`, 'POST', postData);
+      return JSON.stringify({ success: true, video_id: res.id, message: 'Facebook video published!' }, null, 2);
+    }
+    case 'delete_facebook_post': {
+      if (!args.post_id) throw new Error('post_id is required.');
+      await graphRequest(`/${args.post_id}`, 'DELETE');
+      return JSON.stringify({ success: true, post_id: args.post_id, message: 'Facebook post deleted!' }, null, 2);
+    }
+    case 'create_facebook_live_video': {
+      const pageId = requireEnv(cfg.pageId, 'FB_PAGE_ID');
+      const postData = { status: args.status === 'UNPUBLISHED' ? 'UNPUBLISHED' : 'LIVE_NOW' };
+      if (args.title) postData.title = args.title;
+      if (args.description) postData.description = args.description;
+      const res = await graphRequest(`/${pageId}/live_videos`, 'POST', postData);
+      return JSON.stringify({
+        success: true,
+        live_video_id: res.id,
+        status: res.status || postData.status,
+        secure_stream_url: res.secure_stream_url || res.stream_url || null,
+        permalink_url: res.permalink_url || null,
+        message: 'Facebook Live Video broadcast created!'
+      }, null, 2);
+    }
+    case 'end_facebook_live_video': {
+      if (!args.live_video_id) throw new Error('live_video_id is required.');
+      await graphRequest(`/${args.live_video_id}`, 'POST', { end_live_video: 'true' });
+      return JSON.stringify({ success: true, live_video_id: args.live_video_id, message: 'Facebook Live Video ended!' }, null, 2);
     }
     case 'publish_instagram_photo': {
       const igId = requireEnv(cfg.instagramId, 'INSTAGRAM_ID');
