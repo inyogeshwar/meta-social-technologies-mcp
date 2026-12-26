@@ -7,7 +7,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen.svg)](https://nodejs.org/)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-1.0-blue.svg)](https://modelcontextprotocol.io/)
 [![Meta Graph API](https://img.shields.io/badge/Meta_Graph_API-v27.0-0668E1.svg)](https://developers.facebook.com/)
-[![Glama MCP](https://img.shields.io/badge/Glama-Listed_MCP-22c55e.svg)](https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp)
+[![Meta Social Technologies MCP Server MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp/badges/score.svg)](https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp)
 [![TDQS Score](https://img.shields.io/badge/TDQS-Tier_A_(3.5%2F5.0)-fc4c02.svg)](https://tdqs.dev/reports/r7fm926v1b)
 [![Tools](https://img.shields.io/badge/Tools-75_Unique-black.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -15,6 +15,12 @@
 
 > An enterprise-grade **Model Context Protocol (MCP)** server (Stdio + Streamable HTTP for **Antigravity, Claude, Cursor, Codex, Dify, n8n**) and AI automation suite for **Facebook Pages**, **Instagram Business/Creator accounts**, **Threads**, **WhatsApp Business Cloud API**, **Meta App/Token Diagnostics**, and **Offline Meta Developer Docs**.
 > Powered by **Meta Graph API v27.0** (configurable via `META_GRAPH_API_VERSION`). Zero external npm dependencies — pure Node.js 18+.
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp">
+    <img src="https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp/badges/card.svg" alt="Meta Social Technologies MCP Server MCP server – quality and maintenance score on Glama" />
+  </a>
+</p>
 
 ---
 
