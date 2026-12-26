@@ -27,12 +27,12 @@ async function runTests() {
       });
   }
 
-  await check('Server version, Graph API v27.0 default, and tool count (68 unique tools)', () => {
+  await check('Server version, Graph API v27.0 default, and tool count (75 unique tools)', () => {
     assert.strictEqual(server.SERVER_VERSION, '5.1.0');
     assert.strictEqual(server.DEFAULT_GRAPH_API_VERSION, 'v27.0');
     assert.strictEqual(server.getGraphApiVersion(), 'v27.0');
     assert.strictEqual(server.getGraphApiBase(), 'https://graph.facebook.com/v27.0');
-    assert.strictEqual(server.TOOLS.length, 68);
+    assert.strictEqual(server.TOOLS.length, 75);
     const names = new Set(server.TOOLS.map((t) => t.name));
     assert.strictEqual(names.size, server.TOOLS.length, 'Duplicate tool names detected');
     assert.strictEqual(srcServer.TOOLS.length, server.TOOLS.length, 'src/server.js out of sync');
@@ -148,7 +148,14 @@ async function runTests() {
     assert.deepStrictEqual(ping.result, {});
 
     const list = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
-    assert.strictEqual(list.result.tools.length, 68);
+    assert.strictEqual(list.result.tools.length, 75);
+
+    process.env.META_TOOLSETS = 'ads,facebook';
+    const filtered = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 33, method: 'tools/list' });
+    assert.ok(filtered.result.tools.length > 0 && filtered.result.tools.length < 75, 'META_TOOLSETS should filter tools');
+    assert.ok(filtered.result.tools.some((t) => t.name === 'list_ad_campaigns'));
+    assert.ok(filtered.result.tools.some((t) => t.name === 'publish_facebook_reel'));
+    delete process.env.META_TOOLSETS;
 
     const callOk = await server.handleJsonRpcRequest({
       jsonrpc: '2.0',
@@ -188,7 +195,7 @@ async function runTests() {
         assert.strictEqual(lines[0].id, 1);
         assert.strictEqual(lines[0].result.serverInfo.version, '5.1.0');
         assert.strictEqual(lines[1].id, 2);
-        assert.strictEqual(lines[1].result.tools.length, 68);
+        assert.strictEqual(lines[1].result.tools.length, 75);
         resolve();
       } catch (e) {
         reject(e);
@@ -211,7 +218,7 @@ async function runTests() {
       assert.strictEqual(health.status, 'ok');
       assert.strictEqual(health.version, '5.1.0');
       assert.strictEqual(health.graph_api_version, 'v27.0');
-      assert.strictEqual(health.tools_count, 68);
+      assert.strictEqual(health.tools_count, 75);
 
       const unauth = await fetch(`${base}/mcp`, {
         method: 'POST',
@@ -240,7 +247,7 @@ async function runTests() {
         },
         body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
       }).then((r) => r.json());
-      assert.strictEqual(listRes.result.tools.length, 68);
+      assert.strictEqual(listRes.result.tools.length, 75);
     } finally {
       await new Promise((resolve) => httpServer.close(resolve));
     }

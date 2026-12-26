@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.png" width="92" height="92" alt="Meta Social Technologies MCP Logo" style="border-radius: 20px;" />
+</p>
+
 # Meta Social Technologies MCP Server & Automation Suite v5.1
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen.svg)](https://nodejs.org/)

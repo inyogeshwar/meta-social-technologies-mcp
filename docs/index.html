@@ -353,13 +353,13 @@
     <header>
       <div class="nav-shell">
         <a href="#" class="brand">
-          <span class="logo-mark">/</span>
+          <img src="./icon.png" alt="meta-social-mcp icon" style="width:28px;height:28px;border-radius:8px;object-fit:cover;box-shadow:0 0 18px rgba(255,85,20,0.4);" />
           <span>meta-social-mcp</span>
         </a>
         <nav class="links">
           <a href="#features">Architecture</a>
           <a href="#quickstart">Quick Start</a>
-          <a href="#tools">68 Tools</a>
+          <a href="#tools">75 Tools</a>
           <a href="#official">Meta Remote MCP</a>
         </nav>
         <a class="btn btn-primary" href="https://github.com/inyogeshwar/meta-social-technologies-mcp" target="_blank" rel="noreferrer">
@@ -377,14 +377,14 @@
               <span class="eyebrow"><span class="pulse"></span> v5.1.0 · Graph API v27.0 · Zero Deps</span>
               <h1>The AI bridge for <em>every Meta social API.</em></h1>
               <p class="lead">
-                Give Claude, Cursor, Antigravity, Codex, Dify, or n8n <strong>68 live tools</strong> for Instagram Reels, Carousels, Auto-DM Funnels, Facebook Live, Threads, WhatsApp Cloud API, and 74+ offline Meta docs.
+                Give Claude, Cursor, Antigravity, Codex, Dify, or n8n <strong>75 live tools</strong> for Instagram Reels, Carousels, Auto-DM Funnels, Facebook Live/Stories/Reels, Ads &amp; CAPI, Threads, WhatsApp Cloud API, and 74+ offline Meta docs.
               </p>
               <div class="hero-cta">
                 <a class="btn btn-primary" href="#quickstart">Connect in 60s →</a>
                 <a class="btn btn-ghost" href="#tools">Browse 68 Tools</a>
               </div>
               <div class="trust-row mono">
-                <span><b>68</b> tools</span>
+                <span><b>75</b> tools</span>
                 <span><b>0</b> npm deps</span>
                 <span><b>Stdio + HTTP</b></span>
                 <span><b>11/11</b> tests passing</span>
@@ -804,7 +804,7 @@
         const qOk = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
         return catOk && qOk;
       });
-      toolCount.textContent = `${filtered.length} shown · 68 total`;
+      toolCount.textContent = `${filtered.length} shown · 75 total`;
       toolGrid.innerHTML = filtered
         .map((t) => `<div class="tool-card" data-name="${t.name}"><code>${t.name}</code><span>${t.desc}</span></div>`)
         .join("");

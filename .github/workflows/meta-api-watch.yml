@@ -1,0 +1,22 @@
+name: Meta API Watch
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Every Monday at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run offline unit tests
+        run: npm test
+      - name: Check Meta Discovery MCP & API changelog
+        run: node scripts/watch-meta-api.mjs

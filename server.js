@@ -435,6 +435,91 @@ const TOOLS = [
     }
   },
   {
+    name: 'publish_facebook_photo_story',
+    description: 'Publish a photo Story to your Facebook Page (uploads unpublished photo then publishes to /photo_stories).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        photo_url: { type: 'string', description: 'Publicly accessible HTTPS photo URL for the Story.' }
+      },
+      required: ['photo_url']
+    }
+  },
+  {
+    name: 'publish_facebook_reel',
+    description: 'Publish a Reel to your Facebook Page using Meta video_reels 3-step upload (hosted HTTPS video_url).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        video_url: { type: 'string', description: 'Publicly accessible HTTPS MP4 video URL.' },
+        description: { type: 'string', description: 'Optional Reel caption/description.' }
+      },
+      required: ['video_url']
+    }
+  },
+  {
+    name: 'list_ad_accounts',
+    description: 'List Meta Ad Accounts accessible to the current token (Ads & Marketing toolset).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        limit: { type: 'number', description: 'Max ad accounts to return (default 25).' }
+      }
+    }
+  },
+  {
+    name: 'list_ad_campaigns',
+    description: 'List campaigns for a Meta Ad Account (e.g., act_123456789).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ad_account_id: { type: 'string', description: 'Ad Account ID (with or without act_ prefix).' },
+        limit: { type: 'number', description: 'Max campaigns to return (default 25).' }
+      },
+      required: ['ad_account_id']
+    }
+  },
+  {
+    name: 'get_ad_insights',
+    description: 'Get performance insights (spend, impressions, clicks, CTR, CPC, actions) for an ad account, campaign, ad set, or ad.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        object_id: { type: 'string', description: 'Ad Account (act_...), Campaign, Ad Set, or Ad ID.' },
+        date_preset: { type: 'string', description: 'e.g. last_7d, last_30d, this_month (default last_30d).' }
+      },
+      required: ['object_id']
+    }
+  },
+  {
+    name: 'search_ad_targeting',
+    description: 'Search Meta Ads interest targeting options by keyword.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Interest keyword to search (e.g. fitness, ai, fashion).' },
+        limit: { type: 'number', description: 'Max results to return (default 15).' }
+      },
+      required: ['query']
+    }
+  },
+  {
+    name: 'send_capi_event',
+    description: 'Send a server-side conversion event to Meta Conversions API (CAPI) for a Pixel/Dataset ID.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pixel_id: { type: 'string', description: 'Meta Pixel or Dataset ID.' },
+        event_name: { type: 'string', description: 'e.g. Lead, Purchase, CompleteRegistration, ViewContent.' },
+        event_source_url: { type: 'string', description: 'Optional page URL where event occurred.' },
+        user_data: { type: 'object', description: 'Optional hashed/structured user_data object per Meta CAPI spec.' },
+        custom_data: { type: 'object', description: 'Optional value, currency, content_name, etc.' },
+        test_event_code: { type: 'string', description: 'Optional Events Manager test_event_code.' }
+      },
+      required: ['pixel_id', 'event_name']
+    }
+  },
+  {
     name: 'publish_instagram_photo',
     description: 'Publish a photo post with caption, optional alt_text, and AI self-disclosure to your Instagram account.',
     inputSchema: {
@@ -1282,6 +1367,84 @@ async function callTool(name, args = {}) {
       await graphRequest(`/${args.live_video_id}`, 'POST', { end_live_video: 'true' });
       return JSON.stringify({ success: true, live_video_id: args.live_video_id, message: 'Facebook Live Video ended!' }, null, 2);
     }
+    case 'publish_facebook_photo_story': {
+      const pageId = requireEnv(cfg.pageId, 'FB_PAGE_ID');
+      const photo = await graphRequest(`/${pageId}/photos`, 'POST', {
+        url: args.photo_url,
+        published: 'false'
+      });
+      const story = await graphRequest(`/${pageId}/photo_stories`, 'POST', {
+        photo_id: photo.id
+      });
+      return JSON.stringify({ success: true, story_id: story.post_id || story.id, photo_id: photo.id, message: 'Facebook Photo Story published!' }, null, 2);
+    }
+    case 'publish_facebook_reel': {
+      const pageId = requireEnv(cfg.pageId, 'FB_PAGE_ID');
+      const startRes = await graphRequest(`/${pageId}/video_reels`, 'POST', {
+        upload_phase: 'start'
+      });
+      const videoId = startRes.video_id;
+      const uploadUrl = startRes.upload_url;
+      if (uploadUrl) {
+        const upRes = await fetch(uploadUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `OAuth ${requireEnv(cfg.pageAccessToken, 'FB_PAGE_ACCESS_TOKEN')}`,
+            file_url: args.video_url
+          }
+        });
+        if (!upRes.ok) {
+          throw new Error(`Facebook Reel upload failed (HTTP ${upRes.status}): ${await upRes.text()}`);
+        }
+      }
+      const finishPayload = {
+        upload_phase: 'finish',
+        video_id: videoId,
+        video_state: 'PUBLISHED'
+      };
+      if (args.description) finishPayload.description = args.description;
+      const finishRes = await graphRequest(`/${pageId}/video_reels`, 'POST', finishPayload);
+      return JSON.stringify({ success: true, video_id: videoId, result: finishRes, message: 'Facebook Reel published!' }, null, 2);
+    }
+    case 'list_ad_accounts': {
+      const limit = Number(args.limit || 25);
+      const res = await graphRequest(`/me/adaccounts?fields=id,name,account_id,account_status,currency,amount_spent&limit=${limit}`);
+      return JSON.stringify(res, null, 2);
+    }
+    case 'list_ad_campaigns': {
+      if (!args.ad_account_id) throw new Error('ad_account_id is required.');
+      const acct = String(args.ad_account_id).startsWith('act_') ? args.ad_account_id : `act_${args.ad_account_id}`;
+      const limit = Number(args.limit || 25);
+      const res = await graphRequest(`/${acct}/campaigns?fields=id,name,status,objective,daily_budget,lifetime_budget,created_time&limit=${limit}`);
+      return JSON.stringify(res, null, 2);
+    }
+    case 'get_ad_insights': {
+      if (!args.object_id) throw new Error('object_id is required.');
+      const preset = args.date_preset || 'last_30d';
+      const res = await graphRequest(`/${args.object_id}/insights?fields=impressions,reach,clicks,spend,cpc,ctr,actions&date_preset=${encodeURIComponent(preset)}`);
+      return JSON.stringify(res, null, 2);
+    }
+    case 'search_ad_targeting': {
+      if (!args.query) throw new Error('query is required.');
+      const limit = Number(args.limit || 15);
+      const res = await graphRequest(`/search?type=adinterest&q=${encodeURIComponent(args.query)}&limit=${limit}`);
+      return JSON.stringify(res, null, 2);
+    }
+    case 'send_capi_event': {
+      if (!args.pixel_id || !args.event_name) throw new Error('pixel_id and event_name are required.');
+      const eventObj = {
+        event_name: args.event_name,
+        event_time: Math.floor(Date.now() / 1000),
+        action_source: 'website',
+        user_data: args.user_data || {}
+      };
+      if (args.event_source_url) eventObj.event_source_url = args.event_source_url;
+      if (args.custom_data) eventObj.custom_data = args.custom_data;
+      const body = { data: [eventObj] };
+      if (args.test_event_code) body.test_event_code = args.test_event_code;
+      const res = await graphRequest(`/${args.pixel_id}/events`, 'POST', body);
+      return JSON.stringify({ success: true, result: res }, null, 2);
+    }
     case 'publish_instagram_photo': {
       const igId = requireEnv(cfg.instagramId, 'INSTAGRAM_ID');
       const payload = {
@@ -2028,11 +2191,28 @@ async function callTool(name, args = {}) {
   }
 }
 
+function getToolCategory(name) {
+  const n = String(name || '').toLowerCase();
+  if (n.includes('whatsapp')) return 'whatsapp';
+  if (n.includes('threads')) return 'threads';
+  if (n.includes('facebook') || n.includes('page_')) return 'facebook';
+  if (n.includes('ad_') || n.includes('capi') || n.includes('targeting')) return 'ads';
+  if (n.includes('docs') || n.includes('error_code') || n.includes('meta_mcp')) return 'docs';
+  return 'instagram';
+}
+
+function getActiveTools() {
+  const raw = (process.env.META_TOOLSETS || '').trim().toLowerCase();
+  if (!raw || raw === 'all') return TOOLS;
+  const allowed = new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
+  return TOOLS.filter((t) => allowed.has(getToolCategory(t.name)));
+}
+
 async function handleJsonRpcRequest(request) {
   const { id, method, params } = request;
   if (id === undefined || id === null) {
     if (method === 'notifications/initialized') {
-      console.error(`Meta Social Technologies MCP Server v${SERVER_VERSION} initialized (${TOOLS.length} Enterprise Tools active).`);
+      console.error(`Meta Social Technologies MCP Server v${SERVER_VERSION} initialized (${getActiveTools().length}/${TOOLS.length} Enterprise Tools active).`);
     }
     return null;
   }
@@ -2055,7 +2235,7 @@ async function handleJsonRpcRequest(request) {
       case 'ping':
         return { jsonrpc: '2.0', id, result: {} };
       case 'tools/list':
-        return { jsonrpc: '2.0', id, result: { tools: TOOLS } };
+        return { jsonrpc: '2.0', id, result: { tools: getActiveTools() } };
       case 'tools/call': {
         const { name, arguments: args } = params || {};
         try {
