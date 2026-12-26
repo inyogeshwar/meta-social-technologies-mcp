@@ -7,6 +7,9 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen.svg)](https://nodejs.org/)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-1.0-blue.svg)](https://modelcontextprotocol.io/)
 [![Meta Graph API](https://img.shields.io/badge/Meta_Graph_API-v27.0-0668E1.svg)](https://developers.facebook.com/)
+[![Glama MCP](https://img.shields.io/badge/Glama-Listed_MCP-22c55e.svg)](https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp)
+[![TDQS Score](https://img.shields.io/badge/TDQS-Tier_A_(3.5%2F5.0)-fc4c02.svg)](https://tdqs.dev/reports/r7fm926v1b)
+[![Tools](https://img.shields.io/badge/Tools-75_Unique-black.svg)](#)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Author](https://img.shields.io/badge/Created_by-Yogeshwar_Kumar-orange.svg)](https://github.com/inyogeshwar)
 
@@ -26,6 +29,12 @@
 
 ## 🆕 What's New in v5.1 / v5.0
 
+- **75 Enterprise Tools + TDQS Tier A (`3.5/5.0`) & Glama Schema Compliance**: Every tool exposes a human-readable `title`, MCP behavioral `annotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), `100%` parameter descriptions, and strict `additionalProperties: false` ([TDQS Report](https://tdqs.dev/reports/r7fm926v1b) · [Glama Schema](https://glama.ai/mcp/servers/inyogeshwar/meta-social-technologies-mcp/schema)).
+- **`META_TOOLSETS` Filtering**: Set `META_TOOLSETS=instagram,facebook,whatsapp` (or `threads`, `ads`, `docs`) to keep LLM context compact and fast.
+- **Facebook Live, Video, Stories, Reels & Post Management**: `create_facebook_live_video`, `end_facebook_live_video`, `publish_facebook_video`, `publish_facebook_photo_story`, `publish_facebook_reel`, and `delete_facebook_post`.
+- **Meta Ads & Conversions API (CAPI) Toolset**: `list_ad_accounts`, `list_ad_campaigns`, `get_ad_insights`, `search_ad_targeting`, and `send_capi_event`.
+- **Meta Discovery MCP & `meta/agentic-tools` Sync**: Registry includes zero-auth [`https://mcp.meta.com/discovery`](https://mcp.meta.com/discovery), `devtools`, `whatsapp_business_tools`, and `ads`, plus weekly [Meta API Watch CI](.github/workflows/meta-api-watch.yml).
+- **Interactive Product Showcase & Custom Logo**: [`docs/index.html`](docs/index.html) ([Live via GitHub Pages](https://inyogeshwar.github.io/meta-social-technologies-mcp/)) + `assets/icon.png`.
 - **Meta Graph API v27.0 (Latest)** + `META_GRAPH_API_VERSION` env override + new `update_post_ai_disclosure` tool (`is_ai_generated` toggle on existing Facebook posts).
 - **Universal Transport for Dify, n8n & Remote AI Agents**: Run `npm run start:http` (`node server.js --http`) to expose a **Streamable HTTP** MCP endpoint (`http://127.0.0.1:3456/mcp`, `GET /health`, optional `MCP_HTTP_TOKEN` Bearer auth) alongside default **stdio** transport.
 - **All 10 Previously Unwired v4.0 Tools Fixed & Implemented**: `discover_business_profile`, `search_instagram_hashtag`, `get_hashtag_top_media`, `get_hashtag_recent_media`, `get_content_publishing_limit`, `moderate_comment`, `get_instagram_stories`, `get_media_children`, `publish_instagram_carousel`, and `get_error_code_info` now execute cleanly end-to-end.
