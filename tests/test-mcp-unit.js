@@ -149,6 +149,18 @@ async function runTests() {
 
     const list = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
     assert.strictEqual(list.result.tools.length, 75);
+    // TDQS / Glama schema quality gates: every tool exposes title, annotations, prop descriptions & strict inputSchema
+    for (const tool of list.result.tools) {
+      assert.ok(tool.title && tool.title.length >= 3, `Missing title on ${tool.name}`);
+      assert.ok(tool.annotations && typeof tool.annotations.readOnlyHint === 'boolean', `Missing readOnlyHint on ${tool.name}`);
+      assert.ok(typeof tool.annotations.destructiveHint === 'boolean', `Missing destructiveHint on ${tool.name}`);
+      assert.ok(typeof tool.annotations.openWorldHint === 'boolean', `Missing openWorldHint on ${tool.name}`);
+      assert.strictEqual(tool.inputSchema.additionalProperties, false, `Missing additionalProperties:false on ${tool.name}`);
+      assert.ok(tool.description && tool.description.length >= 35, `Short description on ${tool.name}`);
+      for (const [pk, pv] of Object.entries(tool.inputSchema.properties || {})) {
+        assert.ok(pv.description && pv.description.length > 0, `Missing description on ${tool.name}.${pk}`);
+      }
+    }
 
     process.env.META_TOOLSETS = 'ads,facebook';
     const filtered = await server.handleJsonRpcRequest({ jsonrpc: '2.0', id: 33, method: 'tools/list' });

@@ -2191,6 +2191,65 @@ async function callTool(name, args = {}) {
   }
 }
 
+function toHumanTitle(name) {
+  return String(name || '')
+    .split('_')
+    .filter(Boolean)
+    .map((w) => {
+      const upper = { ig: 'IG', fb: 'FB', dm: 'DM', mcp: 'MCP', api: 'API', wa: 'WA', capi: 'CAPI' };
+      return upper[w.toLowerCase()] || w.charAt(0).toUpperCase() + w.slice(1);
+    })
+    .join(' ');
+}
+
+const OFFLINE_LOCAL_TOOLS = new Set([
+  'search_meta_docs',
+  'read_meta_doc',
+  'get_error_code_info',
+  'get_meta_mcp_servers_info',
+  'generate_ig_me_link'
+]);
+
+function inferToolAnnotations(name) {
+  const n = String(name || '').toLowerCase();
+  const isLocal = OFFLINE_LOCAL_TOOLS.has(n);
+  const isRead =
+    isLocal ||
+    /^(get_|list_|search_|discover_|check_|debug_|show_)/.test(n);
+  const isDestructive =
+    !isRead && /(delete_|remove_|end_|moderate_)/.test(n);
+  const isIdempotent =
+    isRead || /^(update_|set_|manage_)/.test(n);
+
+  return {
+    title: toHumanTitle(n),
+    readOnlyHint: isRead,
+    destructiveHint: isDestructive,
+    idempotentHint: isIdempotent,
+    openWorldHint: !isLocal
+  };
+}
+
+function enrichToolForTdqs(tool) {
+  const annotations = tool.annotations || inferToolAnnotations(tool.name);
+  const inputSchema = tool.inputSchema
+    ? {
+        ...tool.inputSchema,
+        additionalProperties:
+          tool.inputSchema.additionalProperties !== undefined
+            ? tool.inputSchema.additionalProperties
+            : false
+      }
+    : { type: 'object', properties: {}, additionalProperties: false };
+
+  return {
+    ...tool,
+    title: tool.title || toHumanTitle(tool.name),
+    annotations,
+    inputSchema
+  };
+}
+
 function getToolCategory(name) {
   const n = String(name || '').toLowerCase();
   if (n.includes('whatsapp')) return 'whatsapp';
@@ -2203,9 +2262,12 @@ function getToolCategory(name) {
 
 function getActiveTools() {
   const raw = (process.env.META_TOOLSETS || '').trim().toLowerCase();
-  if (!raw || raw === 'all') return TOOLS;
-  const allowed = new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
-  return TOOLS.filter((t) => allowed.has(getToolCategory(t.name)));
+  const base = !raw || raw === 'all'
+    ? TOOLS
+    : TOOLS.filter((t) =>
+        new Set(raw.split(',').map((s) => s.trim()).filter(Boolean)).has(getToolCategory(t.name))
+      );
+  return base.map(enrichToolForTdqs);
 }
 
 async function handleJsonRpcRequest(request) {
